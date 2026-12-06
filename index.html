@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FinSwap Wallet | Self-Custody Bitcoin Wallet for BTC &amp; Counterparty Assets</title>
+<meta name="description" content="FinSwap Wallet is a self-custody Bitcoin wallet: hold, send and receive Bitcoin, XCP (Bitcoin credits), WEALTHTICKET, PERFECTCERTS and other Counterparty assets, plus gold-backed assets. Your keys and recovery phrase stay on your device — FinSwap cannot recover them." />
+<style>
+:root{
+  --bg:#f2f0e9; --panel:#fbfaf6; --panel2:#efede4; --ink:#131711; --muted:#5c6357;
+  --line:#d9d5c6; --gold:#a07d10; --gold-bright:#c9a227; --green:#177245; --green-bright:#1fae62;
+  --btc:#e07f13; --red:#c0392b; --chip:#e9e6da; --shadow:0 10px 30px rgba(30,30,10,.10);
+  --navy:#0c1526; --navy2:#12203c; --card-grad:linear-gradient(135deg,#0c0f0c 0%,#1a2417 55%,#0c0f0c 100%);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--gold)}
+button{font:inherit;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#f4f1e6;border-bottom:3px solid var(--gold-bright)}
+.topbar-in{max-width:1060px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#f4f1e6}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand .bt{line-height:1.15}
+.brand .bt b{font-size:19px;letter-spacing:.02em}
+.brand .bt span{display:block;font-size:11.5px;color:#c8cdd6;letter-spacing:.08em;text-transform:uppercase}
+.acct-chip{margin-left:auto;background:var(--navy2);border:1px solid #2c3d5f;color:#f4f1e6;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-chip:hover{border-color:var(--gold-bright)}
+/* page nav */
+.pagenav{background:var(--panel);border-bottom:1px solid var(--line)}
+.pagenav-in{max-width:1060px;margin:0 auto;padding:0 8px;display:flex;gap:2px;overflow-x:auto}
+.pagenav a{flex:1;text-align:center;padding:12px 6px;text-decoration:none;color:var(--muted);font-weight:700;font-size:14.5px;border-bottom:3px solid transparent;white-space:nowrap}
+.pagenav a.on{color:var(--ink);border-bottom-color:var(--gold-bright)}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 40px}
+.page{display:none}
+.page.on{display:block}
+/* account card */
+.acct-card{background:var(--card-grad);color:#f4f1e6;border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.acct-card .lab{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b9c0ae}
+.acct-card .total{font-size:36px;font-weight:800;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.acct-card .sub{color:#c8cdd6;font-size:13.5px}
+.acct-card .addr{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.addr-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 11px;font-size:12.5px;word-break:break-all}
+.addr-pill b{color:var(--gold-bright);font-weight:700}
+.quickrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{display:inline-block;border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:15px;text-decoration:none;text-align:center}
+.btn-gold{background:var(--gold-bright);color:#171106}
+.btn-gold:hover{background:#d9b23a}
+.btn-ghost{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.btn-dark{background:var(--navy);color:#f4f1e6}
+.btn-line{background:var(--panel);border:1.5px solid var(--line);color:var(--ink)}
+.btn-sm{padding:9px 14px;font-size:13.5px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-danger{background:transparent;border:1.5px solid var(--red);color:var(--red)}
+/* asset table */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.panel h2{margin:0 0 4px;font-size:20px}
+.panel .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+table.assets{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.assets th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 6px;border-bottom:2px solid var(--line)}
+table.assets th:first-child{text-align:left}
+table.assets td{padding:13px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+table.assets td:first-child{text-align:left}
+table.assets tr:last-child td{border-bottom:0}
+.asset-name{display:flex;align-items:center;gap:11px;font-weight:700}
+.asset-ic{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.asset-sub{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14.5px}
+/* forms */
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-bright);border-color:var(--gold-bright)}
+.warn{background:#fdf3e3;border:1.5px solid #e8c87a;border-radius:12px;padding:14px 16px;font-size:14.5px;margin:14px 0}
+.warn b{color:#8a6410}
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px;margin:14px 0}
+.ok{background:#e9f6ee;border:1.5px solid #9fd4ae;border-radius:12px;padding:14px 16px;font-size:14.5px;margin:14px 0;word-break:break-all}
+.err{background:#fdeeec;border:1.5px solid #e5a49c;border-radius:12px;padding:14px 16px;font-size:14.5px;margin:14px 0;word-break:break-all}
+.phrase-box{background:#fff;border:1.5px dashed var(--gold);border-radius:12px;padding:16px;font-size:17px;line-height:2;word-spacing:.35em;font-weight:600}
+.phrase-box span{display:inline-block;background:var(--chip);border-radius:8px;padding:2px 9px;margin:3px 2px;font-family:"IBM Plex Mono",monospace;font-size:14.5px;word-spacing:0}
+.qr-wrap{display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.qr-wrap canvas{width:min(260px,70vw);height:auto;image-rendering:pixelated}
+.seg{display:flex;gap:8px;margin:10px 0}
+.seg button{flex:1;padding:11px;border-radius:11px;border:1.5px solid var(--line);background:var(--panel);font-weight:700}
+.seg button.on{background:var(--navy);color:#f4f1e6;border-color:var(--navy)}
+/* accounts list */
+.wallet-row{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff;flex-wrap:wrap}
+.wallet-row.active{border-color:var(--gold-bright);box-shadow:0 0 0 1px var(--gold-bright)}
+.wallet-row .wr-main{flex:1;min-width:180px}
+.wallet-row .wr-name{font-weight:800;font-size:16px}
+.wallet-row .wr-meta{color:var(--muted);font-size:13px;word-break:break-all}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--chip);border-radius:999px;padding:3px 9px;margin-left:7px;vertical-align:2px}
+.tag.gold{background:var(--gold-bright);color:#171106}
+.tag.green{background:#d7efdf;color:var(--green)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)} .kv .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.status-live{color:var(--green);font-weight:800}
+.status-check{color:#8a6410;font-weight:800}
+footer{border-top:1px solid var(--line);margin-top:10px}
+.footer-in{max-width:1060px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.footer-in a{color:var(--muted)}
+#toTop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:var(--navy);color:#f4f1e6;border:1px solid var(--gold-bright);border-radius:999px;padding:11px 16px;font-weight:700;box-shadow:var(--shadow);display:none}
+#toTop.show{display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--navy);color:#f4f1e6;padding:12px 18px;border-radius:12px;font-size:14.5px;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.lockwrap{position:fixed;inset:0;z-index:200;background:rgba(9,14,24,.78);display:grid;place-items:center;padding:16px;overflow:auto}
+.lockcard{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:24px;border-top:4px solid var(--gold-bright)}
+.lockcard h2{margin:0 0 6px;font-size:22px}
+.hidden{display:none!important}
+@media (max-width:640px){ .acct-card .total{font-size:30px} table.assets td,table.assets th{padding:10px 4px;font-size:13.5px} .num{font-size:12.5px} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+</style>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="assets/icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FinSwap Wallet" />
+<meta name="theme-color" content="#0c1526" />
+<style>
+.ops-install-card{border:1px solid rgba(140,140,140,.4);border-radius:14px;padding:16px 18px;margin:14px 0;text-align:left}
+.ops-install-current{outline:2px solid #c9a227;outline-offset:2px}
+.ops-install-btn{font:inherit;font-weight:700;padding:12px 22px;border-radius:999px;border:0;background:#c9a227;color:#14100a;cursor:pointer;margin:4px 0 10px}
+.ops-install-note{opacity:.78;font-size:.93em}
+</style>
+<meta property="og:title" content="FinSwap Wallet | Self-Custody Bitcoin Wallet for BTC &amp; Counterparty Assets" />
+<meta property="og:description" content="FinSwap Wallet is a self-custody Bitcoin wallet: hold, send and receive Bitcoin, XCP (Bitcoin credits), WEALTHTICKET, PERFECTCERTS and other Counterparty assets, plus gold-backed assets. Your keys and recovery phrase stay on your device — FinSwap cannot recover them." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="FinSwap Wallet | Self-Custody Bitcoin Wallet for BTC &amp; Counterparty Assets" />
+<meta name="twitter:description" content="FinSwap Wallet is a self-custody Bitcoin wallet: hold, send and receive Bitcoin, XCP (Bitcoin credits), WEALTHTICKET, PERFECTCERTS and other Counterparty assets, plus gold-backed assets. Your keys and recovery phrase stay on your device — FinSwap cannot recover them." />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "FinSwap Wallet", "description": "FinSwap Wallet is a self-custody Bitcoin wallet: hold, send and receive Bitcoin, XCP (Bitcoin credits), WEALTHTICKET, PERFECTCERTS and other Counterparty assets, plus gold-backed assets. Your keys and recovery phrase stay on your device \u2014 FinSwap cannot recover them.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Omni-Present Solutions, Inc."}}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/home" aria-label="FinSwap Wallet home">
+      <img src="assets/wallet-mark.png" alt="FinSwap Wallet mark — gold Bitcoin coin, 24K gold bar and dollar in circular exchange">
+      <span class="bt"><b>FinSwap Wallet</b><span>Self-custody · Bitcoin &amp; Counterparty</span></span>
+    </a>
+    <button class="acct-chip" id="acctChip" type="button">No wallet yet</button>
+    <button class="acct-chip hidden" id="lockNowBtn" type="button" aria-label="Lock wallet now">Lock</button>
+  </div>
+  <nav class="pagenav" aria-label="Wallet pages">
+    <div class="pagenav-in">
+      <a href="#/home" data-nav="home">Balances</a>
+      <a href="#/send" data-nav="send">Send</a>
+      <a href="#/receive" data-nav="receive">Receive</a>
+      <a href="#/swap" data-nav="swap">Swap</a>
+      <a href="#/accounts" data-nav="accounts">Accounts</a>
+      <a href="#/status" data-nav="status">Status</a><a href="#/install" data-nav="install">Install</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+<!-- ============ HOME / BALANCES ============ -->
+<section class="page" id="page-home">
+  <div class="acct-card">
+    <div class="lab">Total balance · <span id="homeAcctName">No wallet yet</span></div>
+    <div class="total" id="homeTotal">—</div>
+    <div class="sub" id="homeSub">Create a wallet on this device, or recover one you already have. Your keys never leave this device.</div>
+    <div class="addr" id="homeAddrs"></div>
+    <div class="quickrow">
+      <a class="btn btn-gold" href="#/send">Send</a>
+      <a class="btn btn-gold" href="#/receive">Receive</a>
+      <a class="btn" style="background:rgba(255,255,255,.12);color:#f4f1e6" href="#/accounts">Accounts</a>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Assets</h2>
+    <p class="hint">Balances are read from the public Bitcoin and Counterparty networks for the active account. Gold is held as gold-backed Counterparty assets.</p>
+    <table class="assets" aria-label="Asset balances">
+      <thead><tr><th>Asset</th><th>Balance</th><th>Price</th><th>Value</th></tr></thead>
+      <tbody id="assetRows"></tbody>
+    </table>
+    <div id="balMsg"></div>
+    <p><button class="btn btn-line btn-sm" id="refreshBal" type="button">Refresh balances</button></p>
+  </div>
+  <div class="panel" id="noWalletPanel">
+    <h2>New to wallets?</h2>
+    <p class="hint">A wallet is created right here on your device in about a minute. You get a 12-word recovery phrase — write it on paper and keep it somewhere safe. That phrase is the only way back into the wallet if this device is lost.</p>
+    <div class="quickrow">
+      <a class="btn btn-gold" href="#/create">Create a wallet</a>
+      <a class="btn btn-ghost" href="#/recover">Recover a wallet</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEND ============ -->
+<section class="page" id="page-send">
+  <div class="panel">
+    <h2>Send</h2>
+    <p class="hint">Payments are signed on this device by the active account and broadcast to the Bitcoin network. FinSwap never sees or holds your keys.</p>
+    <div id="sendNoWallet" class="warn hidden">There is no wallet on this device yet. <a href="#/create">Create one</a> or <a href="#/recover">recover one</a> first.</div>
+    <form id="sendForm">
+      <label class="f" for="sendAsset">Asset</label>
+      <select id="sendAsset"></select>
+      <label class="f" for="sendTo">Recipient address</label>
+      <input type="text" id="sendTo" class="mono" placeholder="bc1… or 1… address" autocomplete="off" spellcheck="false">
+      <label class="f" for="sendAmt">Amount</label>
+      <input type="number" id="sendAmt" min="0" step="any" placeholder="0.00000000">
+      <label class="f" for="sendPw">Wallet password — required to sign &amp; send</label>
+      <input type="password" id="sendPw" autocomplete="current-password" placeholder="Your wallet password">
+      <div class="note" id="sendFeeInfo">Network fee: read live from the network when the payment is prepared. FinSwap adds no fee to a straight send.</div>
+      <p><button class="btn btn-gold" type="submit" id="sendBtn">Review &amp; send</button></p>
+    </form>
+    <div id="sendResult"></div>
+  </div>
+</section>
+
+<!-- ============ RECEIVE ============ -->
+<section class="page" id="page-receive">
+  <div class="panel">
+    <h2>Receive</h2>
+    <p class="hint">Share this address or QR code to receive Bitcoin and Counterparty assets into the active account.</p>
+    <div class="seg" role="tablist" aria-label="Address type">
+      <button type="button" id="segBtc" class="on">Bitcoin (SegWit)</button>
+      <button type="button" id="segXcp">Counterparty (Legacy)</button>
+    </div>
+    <p class="hint" id="recvKind">For Bitcoin payments. Counterparty assets (XCP, WEALTHTICKET, PERFECTCERTS, gold-backed assets) also arrive here — every Bitcoin address can hold them.</p>
+    <div class="qr-wrap"><canvas id="qrCanvas" width="290" height="290" aria-label="QR code of the receive address"></canvas></div>
+    <div class="ok mono" id="recvAddr" style="text-align:center">—</div>
+    <div class="quickrow" style="justify-content:center">
+      <button class="btn btn-dark btn-sm" id="copyAddr" type="button">Copy address</button>
+      <a class="btn btn-line btn-sm" id="recvPayLink" href="#/receive">Open in a wallet app</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SWAP ============ -->
+<section class="page" id="page-swap">
+  <div class="panel">
+    <h2>Swap</h2>
+    <p class="hint">Exchange one asset for another on the Counterparty decentralized exchange, which runs on the Bitcoin blockchain.</p>
+    <div class="kv"><span class="k">Network</span><span class="v">Bitcoin · Counterparty</span></div>
+    <form id="swapForm">
+      <label class="f" for="swapFrom">You give</label>
+      <select id="swapFrom"></select>
+      <label class="f" for="swapAmt">Amount</label>
+      <input type="number" id="swapAmt" min="0" step="any" placeholder="0.00">
+      <label class="f" for="swapTo">You receive</label>
+      <select id="swapTo"></select>
+      <div class="note" id="swapQuote">Enter an amount to see the fee math for this swap, shown here in this flow before anything is placed.</div>
+      <p><button class="btn btn-gold" type="submit">Calculate fee</button></p>
+    </form>
+    <div class="warn"><b>Honest status:</b> the fee math on this page is exact. Placing a live swap order from this first build has not yet been verified end-to-end with a funded account, so the order button is not offered yet — swaps are placed in the FinSwap app until this page is verified live. Nothing here is simulated or presented as a completed trade.</div>
+  </div>
+</section>
+
+<!-- ============ ACCOUNTS ============ -->
+<section class="page" id="page-accounts">
+  <div class="panel">
+    <h2>Accounts</h2>
+    <p class="hint">Hold more than one wallet on this device — different wallets, or several of the same kind — the way a phone wallet holds more than one card. Tap an account to make it active. The default account is the one the wallet opens on.</p>
+    <div id="walletList"></div>
+    <div class="quickrow">
+      <a class="btn btn-gold" href="#/create">Add — create new</a>
+      <a class="btn btn-ghost" href="#/recover">Add — recover existing</a>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Back up the active account</h2>
+    <p class="hint">The recovery phrase restores the account on any device. Anyone who has the phrase controls the funds — keep it on paper, offline.</p>
+    <a class="btn btn-dark" href="#/backup">View recovery phrase</a>
+  </div>
+  <div class="panel">
+    <h2>Wallet security</h2>
+    <p class="hint" id="securityStatus"></p>
+    <p><button class="btn btn-dark btn-sm" id="lockNowBtn2" type="button">Lock wallet now</button></p>
+    <h3 style="margin:18px 0 4px">Change wallet password</h3>
+    <label class="f" for="curPw">Current password</label>
+    <input type="password" id="curPw" autocomplete="current-password">
+    <label class="f" for="newPw">New password (at least 8 characters)</label>
+    <input type="password" id="newPw" autocomplete="new-password">
+    <label class="f" for="newPw2">New password again</label>
+    <input type="password" id="newPw2" autocomplete="new-password">
+    <p><button class="btn btn-line btn-sm" id="changePwBtn" type="button">Change password</button></p>
+    <div id="changePwMsg"></div>
+  </div>
+</section>
+
+<!-- ============ CREATE ============ -->
+<section class="page" id="page-create">
+  <div class="panel">
+    <h2>Create a wallet</h2>
+    <p class="hint">The wallet is generated on this device from an open-source design in the FreeWallet / Counterparty tradition, on the Bitcoin blockchain. Nothing is sent anywhere.</p>
+    <p class="hint">First use starts with the <a href="#/terms">Wallet Terms Agreement</a> — wallet creation opens after you accept it on this device.</p>
+    <p class="hint">The wallet is saved on this device locked with your wallet password — the phrase is stored encrypted, never in plain text. If you have not set a wallet password yet, you set it before the wallet is saved.</p>
+    <label class="f" for="createLabel">Account label</label>
+    <input type="text" id="createLabel" placeholder="e.g. Main wallet">
+    <div class="warn"><b>Before you continue:</b> the next screen shows a 12-word recovery phrase. Write it down on paper, in order, and store it somewhere safe and offline. Never type it into a website, never photograph it, never share it. If the phrase is lost, the funds cannot be recovered — by anyone, including FinSwap.</div>
+    <p><button class="btn btn-gold" id="genWallet" type="button">Generate my wallet</button></p>
+    <div id="createOut" class="hidden">
+      <label class="f">Your 12-word recovery phrase — write it on paper now</label>
+      <div class="phrase-box" id="newPhrase"></div>
+      <label class="f" for="confirmWord">Type word number <span id="confirmNum">3</span> of the phrase to confirm the backup</label>
+      <input type="text" id="confirmWord" autocomplete="off" spellcheck="false">
+      <p><button class="btn btn-gold" id="finishCreate" type="button">I wrote it down — open my wallet</button></p>
+      <div id="createMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECOVER ============ -->
+<section class="page" id="page-recover">
+  <div class="panel">
+    <h2>Recover a wallet</h2>
+    <p class="hint">Enter the 12-word recovery phrase of a wallet created here or in another Counterparty / Bitcoin wallet that uses the standard BIP39 phrase. The wallet is rebuilt on this device only.</p>
+    <p class="hint">First use starts with the <a href="#/terms">Wallet Terms Agreement</a> — wallet recovery opens after you accept it on this device.</p>
+    <p class="hint">The recovered wallet is saved on this device locked with your wallet password — the phrase is stored encrypted, never in plain text. If you have not set a wallet password yet, you set it before the wallet is saved.</p>
+    <label class="f" for="recoverLabel">Account label</label>
+    <input type="text" id="recoverLabel" placeholder="e.g. Recovered wallet">
+    <label class="f" for="recoverPhrase">Recovery phrase (12 words)</label>
+    <textarea id="recoverPhrase" rows="3" autocomplete="off" spellcheck="false" placeholder="word word word …"></textarea>
+    <div class="warn"><b>Only ever enter a recovery phrase inside this app on your own device.</b> FinSwap will never ask for it anywhere else — not by email, not by phone, not on a website.</div>
+    <p><button class="btn btn-gold" id="doRecover" type="button">Recover wallet</button></p>
+    <div id="recoverMsg"></div>
+  </div>
+</section>
+
+<!-- ============ BACKUP ============ -->
+<section class="page" id="page-backup">
+  <div class="panel">
+    <h2>Recovery phrase — active account</h2>
+    <div class="warn"><b>Private.</b> Make sure no one is looking at this screen and no camera can see it. This phrase controls the funds in the active account.</div>
+    <div id="backupGate">
+      <label class="f" for="backupPw">Wallet password — required to show the phrase</label>
+      <input type="password" id="backupPw" autocomplete="current-password" placeholder="Your wallet password">
+      <p><button class="btn btn-dark" id="backupShow" type="button">Show recovery phrase</button></p>
+      <div id="backupMsg"></div>
+    </div>
+    <div class="phrase-box hidden" id="backupPhrase">—</div>
+    <p class="hint">Stored only on this device, encrypted under your wallet password. FinSwap does not have a copy and cannot restore it for you.</p>
+    <a class="btn btn-line" href="#/accounts">Back to accounts</a>
+  </div>
+</section>
+
+<!-- ============ STATUS ============ -->
+<section class="page" id="page-status">
+  <div class="panel">
+    <h2>What is live, in plain terms</h2>
+    <div class="kv"><span class="k">Wallet creation &amp; recovery on this device</span><span class="v status-live">Live</span></div>
+    <div class="kv"><span class="k">Receive addresses &amp; QR codes</span><span class="v status-live">Live</span></div>
+    <div class="kv"><span class="k">Balances read from the Bitcoin &amp; Counterparty networks</span><span class="v status-live">Live</span></div>
+    <div class="kv"><span class="k">Bitcoin send — signed on device, broadcast to the network</span><span class="v status-check">Built — not yet verified with a funded live payment</span></div>
+    <div class="kv"><span class="k">Counterparty asset send (XCP, WEALTHTICKET, PERFECTCERTS, gold-backed)</span><span class="v status-check">Built — compose is attempted live; broadcast not yet verified</span></div>
+    <div class="kv"><span class="k">Swap order placement from this app</span><span class="v status-check">Built — order placement not yet verified live</span></div>
+    <div class="kv"><span class="k">Keys &amp; recovery phrases</span><span class="v status-live">On this device only — never transmitted</span></div>
+    <div class="kv"><span class="k">Recovery phrase storage</span><span class="v status-live">Encrypted on this device (AES-GCM) behind your wallet password — never in plain text</span></div>
+    <p class="hint">This page is updated as each flow is verified with a real transaction. A flow is only called live here after that verification.</p>
+  </div>
+  <div class="panel">
+    <h2>Explorers</h2>
+    <p class="hint">Check any address or transaction on the public record:</p>
+    <p><a href="https://mempool.space" target="_blank" rel="noopener">Bitcoin Explorer · mempool.space ↗</a><br>
+    <a href="https://xcp.io" target="_blank" rel="noopener">Counterparty / XCP · xcp.io ↗</a><br>
+    <a href="https://blockstream.info" target="_blank" rel="noopener">Bitcoin Explorer · Blockstream ↗</a></p>
+  </div>
+</section>
+
+<!-- ============ WALLET TERMS AGREEMENT ============ -->
+<section class="page" id="page-terms">
+  <div class="panel">
+    <h2>FinSwap Wallet Terms Agreement</h2>
+    <p class="hint">This is the agreement you accept on first use, before a wallet can be created or recovered in this app. FinSwap Wallet's money terms are stated here — they do not appear on this app's public-facing or status pages.</p>
+    <div class="kv"><span class="k">Self-custody</span><span class="v">You hold your own keys and your own recovery phrase. The wallet, its keys, and its phrase are created and stored only on this device. Omni-Present Solutions, Inc. (OPS) and FinSwap never receive, hold, or transmit them.</span></div>
+    <div class="kv"><span class="k">A lost phrase cannot be recovered</span><span class="v">If you lose your recovery phrase, OPS cannot recover it for you and cannot restore your wallet. Without the phrase, the funds in the wallet cannot be reached — by anyone. Write the phrase on paper and keep it somewhere safe and offline.</span></div>
+    <div class="kv"><span class="k">Password lock</span><span class="v">Your recovery phrase is stored on this device encrypted (AES-GCM) under a wallet password you set — never in plain text. OPS and FinSwap do not know your password and cannot recover or reset it. If you lose BOTH your password and your paper recovery phrase, the wallet on this device cannot be opened. With the paper phrase you can always recover the wallet and set a new password.</span></div>
+    <div class="kv"><span class="k">Public addresses only</span><span class="v">Your public addresses are safe to share — they are how people send to you. Never share your recovery phrase or any private key with anyone, and never type the phrase into a website or another app.</span></div>
+    <div class="kv"><span class="k">Swap fee</span><span class="v">Where swaps apply, the FinSwap swap fee is 0.25%. It is shown in the swap flow at the moment of a swap, before anything is placed.</span></div>
+    <div class="kv"><span class="k">Straight sends</span><span class="v">FinSwap adds no fee to a straight send. The Bitcoin network fee is separate, is paid in BTC at broadcast time at the live network rate, and goes to the network — not to FinSwap.</span></div>
+    <div class="kv"><span class="k">What is verified, honestly</span><span class="v">Bitcoin and Counterparty sends in this app are built, but they have not yet been verified with a funded live transaction. Swap order placement from this app is likewise not yet verified live. The Status page states the verification state of each flow, and a flow is only called live after a real transaction verifies it.</span></div>
+    <h2 style="margin-top:22px">Accept the terms</h2>
+    <p class="hint">Acceptance is recorded on this device only, in this app's local storage, with your name and the date. It is not sent anywhere.</p>
+    <label class="f" for="termsName">Your full name</label>
+    <input type="text" id="termsName" placeholder="Your name" autocomplete="name">
+    <p><label><input type="checkbox" id="termsCheck"> I have read the FinSwap Wallet Terms Agreement above and I accept its terms.</label></p>
+    <p><button class="btn btn-gold" id="termsAcceptBtn" type="button">Accept the Wallet Terms</button></p>
+    <div id="termsStatus"></div>
+    <p class="hint">Already accepted? <a href="#/create">Create a wallet</a> or <a href="#/recover">recover one</a>.</p>
+  </div>
+</section>
+
+<!-- ============ CONNECTIONS ============ -->
+<section class="page" id="page-install">
+  <h2>Install FinSwap Wallet</h2>
+      <p>FinSwap Wallet installs straight from the web today — no store account needed. Add it to your home screen and it gets its own icon and opens full-screen, like a store app. This installs the FinSwap Wallet web app today; the Apple App Store listing comes later.</p>
+      <div class="ops-install-card" data-platform="ios">
+        <h3>iPhone &amp; iPad — use Safari</h3>
+        <ol>
+          <li>Open this page in <b>Safari</b> (this step only works in Safari).</li>
+          <li>Tap the <b>Share</b> button — the square with an arrow pointing up.</li>
+          <li>Scroll the share sheet and tap <b>“Add to Home Screen.”</b></li>
+          <li>Tap <b>Add</b> in the top-right corner.</li>
+        </ol>
+        <p>Done — the FinSwap Wallet icon now sits on your home screen. Tap it any time and FinSwap Wallet opens full-screen, just like an app from the store.</p>
+      </div>
+      <div class="ops-install-card" data-platform="android">
+        <h3>Android — use Chrome</h3>
+        <p><button type="button" class="ops-install-btn">Install FinSwap Wallet</button></p>
+        <p class="ops-install-hint" hidden>If no install prompt appears, use the Chrome menu steps below — they do the same job.</p>
+        <ol>
+          <li>Open this page in <b>Chrome</b>.</li>
+          <li>Tap the <b>⋮ menu</b> in the top-right corner.</li>
+          <li>Tap <b>“Install app”</b> (or “Add to Home screen”), then confirm <b>Install</b>.</li>
+        </ol>
+        <p>There is no store listing for this app yet — the home-screen install on this page is the way in today.</p>
+      </div>
+      <p class="ops-install-note">Honest note: this installs the FinSwap Wallet web app today. The Apple App Store listing is not live yet — when it is, this page will link to it.</p>
+</section>
+
+<section class="page" id="page-connections">
+  <div class="panel">
+    <h2>Connections</h2>
+    <p class="hint">The FinSwap family of apps, each at its own address:</p>
+    <div class="kv"><span class="k">FinSwap — exchange &amp; markets</span><span class="v"><a href="https://energysc.org" target="_blank" rel="noopener">energysc.org ↗</a></span></div>
+    <div class="kv"><span class="k">Excalibur Line</span><span class="v"><a href="https://champlainflyer.com" target="_blank" rel="noopener">champlainflyer.com ↗</a></span></div>
+    <div class="kv"><span class="k">HIIYAH</span><span class="v"><a href="https://emperorjayel-ops.github.io/hiiyah-earthnet/" target="_blank" rel="noopener">Open ↗</a></span></div>
+    <div class="kv"><span class="k">Dominion Network</span><span class="v"><a href="https://emperorjayel-ops.github.io/dominion-network/" target="_blank" rel="noopener">Open ↗</a></span></div>
+    <div class="kv"><span class="k">PMI God's Eye</span><span class="v"><a href="https://emperorjayel-ops.github.io/pmi-gods-eye/" target="_blank" rel="noopener">Open ↗</a></span></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-in">
+    <span>© 2026 Omni-Present Solutions, Inc. All rights reserved.</span>
+    <span aria-hidden="true">·</span><a href="#/connections">Connections</a>
+    <span aria-hidden="true">·</span><a href="#/install">Install</a>
+    <span aria-hidden="true">·</span><a href="privacy.html">Privacy</a>
+    <span aria-hidden="true">·</span><a href="#/terms">Wallet Terms</a>
+    <span aria-hidden="true">·</span><span>Created by OPS' Broker</span>
+  </div>
+</footer>
+
+<div id="lockScreen" class="lockwrap hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lockcard">
+    <h2 id="lockTitle">Wallet locked</h2>
+    <p class="hint" id="lockText"></p>
+    <label class="f" for="lockPw">Wallet password</label>
+    <input type="password" id="lockPw" autocomplete="current-password" placeholder="Your wallet password">
+    <div id="lockPw2Wrap" class="hidden">
+      <label class="f" for="lockPw2">Type the password again</label>
+      <input type="password" id="lockPw2" autocomplete="new-password" placeholder="Same password again">
+    </div>
+    <p><button class="btn btn-gold" id="lockBtn" type="button">Unlock</button>
+    <button class="btn btn-line hidden" id="lockCancel" type="button">Not now</button></p>
+    <div id="lockMsg"></div>
+    <p class="hint hidden" id="lockForgotWrap"><button class="btn btn-line btn-sm" id="lockForgot" type="button">Forgot your password? Recover with your recovery phrase</button></p>
+  </div>
+</div>
+
+<button id="toTop" type="button" aria-label="Back to top">↑ Top</button>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+"use strict";
+/* FinSwap Wallet crypto core — pure JS, no dependencies. Created by OPS' Broker.
+   BIP39 / BIP32 / BIP44 / BIP84 / secp256k1 / ECDSA(RFC6979) / legacy+P2WPKH sighash. */
+const WORDLIST_STR = "abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo";
+const FSW = (() => {
+// ---------- byte helpers ----------
+const te = new TextEncoder();
+function hexToBytes(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a;}
+function bytesToHex(a){return Array.from(a).map(b=>b.toString(16).padStart(2,"0")).join("");}
+function concat(...arrs){let n=0;for(const a of arrs)n+=a.length;const o=new Uint8Array(n);let p=0;for(const a of arrs){o.set(a,p);p+=a.length;}return o;}
+function u32be(n){return new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);}
+function u64le(n){const a=new Uint8Array(8);let x=BigInt(n);for(let i=0;i<8;i++){a[i]=Number(x&255n);x>>=8n;}return a;}
+function u32le(n){return new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);}
+function varint(n){if(n<253)return new Uint8Array([n]);if(n<65536)return concat(new Uint8Array([253]),new Uint8Array([n&255,(n>>>8)&255]));return concat(new Uint8Array([254]),u32le(n));}
+// ---------- SHA-256 ----------
+const K256=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256(msg){
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l=msg.length, bl=l*8, total=Math.ceil((l+9)/64)*64, m=new Uint8Array(total);
+  m.set(msg); m[l]=0x80; const dv=new DataView(m.buffer); dv.setUint32(total-4,bl>>>0); dv.setUint32(total-8,Math.floor(bl/4294967296));
+  const w=new Uint32Array(64);
+  const rr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+  for(let off=0;off<total;off+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
+    for(let i=16;i<64;i++){const s0=(rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3))>>>0;const s1=(rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10))>>>0;w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+    let[a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0;const ch=((e&f)^(~e&g))>>>0;const t1=(h+S1+ch+K256[i]+w[i])>>>0;const S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0;const mj=((a&b)^(a&c)^(b&c))>>>0;const t2=(S0+mj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+  }
+  const out=new Uint8Array(32);const od=new DataView(out.buffer);for(let i=0;i<8;i++)od.setUint32(i*4,H[i]);return out;
+}
+const sha256d = b => sha256(sha256(b));
+// ---------- SHA-512 / HMAC / PBKDF2 via WebCrypto (platform-verified) ----------
+async function sha512(msg){return new Uint8Array(await crypto.subtle.digest("SHA-512",msg));}
+async function hmac512(key,msg){const k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-512"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,msg));}
+async function pbkdf2_512(pw,salt,iter,dklen){const km=await crypto.subtle.importKey("raw",pw,"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:iter,hash:"SHA-512"},km,dklen*8);return new Uint8Array(bits);}
+// ---------- RIPEMD-160 ----------
+function ripemd160(msg){
+  const RL=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8,3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12,1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2,4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
+  const RR=[5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12,6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2,15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13,8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14,12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
+  const SL=[11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8,7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12,11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5,11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12,9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
+  const SR=[8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6,9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11,9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5,15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8,8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+  const KL=[0x00000000,0x5a827999,0x6ed9eba1,0x8f1bbcdc,0xa953fd4e], KR=[0x50a28be6,0x5c4dd124,0x6d703ef3,0x7a6d76e9,0x00000000];
+  const l=msg.length, total=Math.ceil((l+9)/64)*64, m=new Uint8Array(total);
+  m.set(msg); m[l]=0x80; const dv=new DataView(m.buffer); dv.setUint32(total-8,(l*8)>>>0,true); dv.setUint32(total-4,Math.floor(l/536870912),true);
+  let h0=0x67452301,h1=0xefcdab89,h2=0x98badcfe,h3=0x10325476,h4=0xc3d2e1f0;
+  const rol=(x,n)=>((x<<n)|(x>>>(32-n)))>>>0;
+  function f(j,x,y,z){if(j<16)return (x^y^z)>>>0;if(j<32)return ((x&y)|(~x&z))>>>0;if(j<48)return ((x|~y)^z)>>>0;if(j<64)return ((x&z)|(y&~z))>>>0;return (x^(y|~z))>>>0;}
+  for(let off=0;off<total;off+=64){
+    const X=[];for(let i=0;i<16;i++)X[i]=dv.getUint32(off+i*4,true);
+    let al=h0,bl=h1,cl=h2,dl=h3,el=h4, ar=h0,br=h1,cr=h2,dr=h3,er=h4;
+    for(let j=0;j<80;j++){
+      let t=(rol((al+f(j,bl,cl,dl)+X[RL[j]]+KL[(j/16)|0])>>>0,SL[j])+el)>>>0; al=el;el=dl;dl=rol(cl,10);cl=bl;bl=t;
+      t=(rol((ar+f(79-j,br,cr,dr)+X[RR[j]]+KR[(j/16)|0])>>>0,SR[j])+er)>>>0; ar=er;er=dr;dr=rol(cr,10);cr=br;br=t;
+    }
+    const t=(h1+cl+dr)>>>0; h1=(h2+dl+er)>>>0; h2=(h3+el+ar)>>>0; h3=(h4+al+br)>>>0; h4=(h0+bl+cr)>>>0; h0=t;
+  }
+  const out=new Uint8Array(20);const od=new DataView(out.buffer);
+  [h0,h1,h2,h3,h4].forEach((v,i)=>od.setUint32(i*4,v,true)); return out;
+}
+const hash160 = b => ripemd160(sha256(b));
+// ---------- base58 / base58check ----------
+const B58A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58encode(a){let zeros=0;while(zeros<a.length&&a[zeros]===0)zeros++;let n=0n;for(const b of a)n=n*256n+BigInt(b);let s="";while(n>0n){s=B58A[Number(n%58n)]+s;n/=58n;}return "1".repeat(zeros)+s;}
+function b58decode(s){let n=0n;for(const c of s){const i=B58A.indexOf(c);if(i<0)throw new Error("bad base58");n=n*58n+BigInt(i);}let hex=n.toString(16);if(hex.length%2)hex="0"+hex;let body=n===0n?new Uint8Array(0):hexToBytes(hex);let zeros=0;while(zeros<s.length&&s[zeros]==="1")zeros++;return concat(new Uint8Array(zeros),body);}
+function b58check(payload){return b58encode(concat(payload,sha256d(payload).slice(0,4)));}
+function b58checkDecode(s){const raw=b58decode(s);const body=raw.slice(0,-4),chk=raw.slice(-4);if(bytesToHex(sha256d(body).slice(0,4))!==bytesToHex(chk))throw new Error("bad checksum");return body;}
+// ---------- bech32 (BIP173) ----------
+const B32A="qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+function b32pm(x){let c=1;for(const v of x){const b=c>>25;c=((c&0x1ffffff)<<5)^v;if(b&1)c^=0x3b6a57b2;if(b&2)c^=0x26508e6d;if(b&4)c^=0x1ea119fa;if(b&8)c^=0x3d4233dd;if(b&16)c^=0x2a1462b3;}return c;}
+function hrpExpand(h){const o=[];for(const c of h)o.push(c.charCodeAt(0)>>5);o.push(0);for(const c of h)o.push(c.charCodeAt(0)&31);return o;}
+function convertBits(data,from,to,pad){let acc=0,bits=0;const out=[];const maxv=(1<<to)-1;for(const v of data){acc=(acc<<from)|v;bits+=from;while(bits>=to){bits-=to;out.push((acc>>bits)&maxv);}}if(pad&&bits>0)out.push((acc<<(to-bits))&maxv);return out;}
+function bech32Encode(hrp,data){const pm=b32pm(hrpExpand(hrp).concat(data).concat([0,0,0,0,0,0]))^1;const chk=[];for(let i=0;i<6;i++)chk.push((pm>>(5*(5-i)))&31);return hrp+"1"+data.concat(chk).map(i=>B32A[i]).join("");}
+function segwitAddress(pubkeyHash,hrp){return bech32Encode(hrp,[0].concat(convertBits(pubkeyHash,8,5,true)));}
+// ---------- secp256k1 ----------
+const P=(1n<<256n)-0x1000003d1n, N=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+const GX=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n, GY=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;
+const mod=(a,m)=>((a%m)+m)%m;
+function inv(a,m){let lm=1n,hm=0n,low=mod(a,m),high=m;while(low>1n){const r=high/low;[lm,hm]=[hm-lm*r,lm];[low,high]=[high-low*r,low];}return mod(lm,m);}
+function ptAdd(p,q){if(!p)return q;if(!q)return p;const[x1,y1]=p,[x2,y2]=q;let lam;if(x1===x2){if(mod(y1+y2,P)===0n)return null;lam=mod(3n*x1*x1*inv(2n*y1,P),P);}else lam=mod((y2-y1)*inv(x2-x1,P),P);const x3=mod(lam*lam-x1-x2,P);return[x3,mod(lam*(x1-x3)-y1,P)];}
+function ptMul(k,pt){let r=null,b=pt||[GX,GY];k=mod(k,N);while(k>0n){if(k&1n)r=ptAdd(r,b);b=ptAdd(b,b);k>>=1n;}return r;}
+function pubkeyFromPriv(privBytes,compressed=true){let k=0n;for(const b of privBytes)k=k*256n+BigInt(b);const[x,y]=ptMul(k);const xb=hexToBytes(x.toString(16).padStart(64,"0"));if(!compressed)return concat(new Uint8Array([4]),xb,hexToBytes(y.toString(16).padStart(64,"0")));return concat(new Uint8Array([y%2n===0n?2:3]),xb);}
+// ---------- BIP39 ----------
+const WORDS = WORDLIST_STR.split(" ");
+function entropyToMnemonic(ent){const csLen=ent.length*8/32;const hash=sha256(ent);let bits="";for(const b of ent)bits+=b.toString(2).padStart(8,"0");for(let i=0;i<csLen;i++)bits+=((hash[i>>3]>>(7-(i&7)))&1);const words=[];for(let i=0;i<bits.length;i+=11)words.push(WORDS[parseInt(bits.substr(i,11),2)]);return words.join(" ");}
+function mnemonicValid(mn){const words=mn.trim().toLowerCase().split(/\s+/);if(![12,15,18,21,24].includes(words.length))return false;let bits="";for(const w of words){const idx=WORDS.indexOf(w);if(idx<0)return false;bits+=idx.toString(2).padStart(11,"0");}const csLen=bits.length/33;const entBits=bits.slice(0,bits.length-csLen);const ent=new Uint8Array(entBits.length/8);for(let i=0;i<ent.length;i++)ent[i]=parseInt(entBits.substr(i*8,8),2);const hash=sha256(ent);let cs="";for(let i=0;i<csLen;i++)cs+=((hash[i>>3]>>(7-(i&7)))&1);return cs===bits.slice(bits.length-csLen);}
+async function mnemonicToSeed(mn,pass){return pbkdf2_512(te.encode(mn.trim().toLowerCase().split(/\s+/).join(" ").normalize("NFKD")),te.encode(("mnemonic"+(pass||"")).normalize("NFKD")),2048,64);}
+// ---------- BIP32 ----------
+async function masterFromSeed(seed){const I=await hmac512(te.encode("Bitcoin seed"),seed);return{key:I.slice(0,32),chain:I.slice(32),depth:0,child:0,parentFp:0};}
+async function ckdPriv(node,index){const hard=index>=0x80000000;let data;if(hard)data=concat(new Uint8Array([0]),node.key,u32be(index));else data=concat(pubkeyFromPriv(node.key),u32be(index));const I=await hmac512(node.chain,data);let k=0n;for(const b of I.slice(0,32))k=k*256n+BigInt(b);let pk=0n;for(const b of node.key)pk=pk*256n+BigInt(b);k=mod(k+pk,N);const kb=hexToBytes(k.toString(16).padStart(64,"0"));return{key:kb,chain:I.slice(32),depth:node.depth+1,child:index,parentFp:0};}
+async function derivePath(seed,path){let node=await masterFromSeed(seed);for(const part of path.replace("m/","").split("/")){if(!part)continue;const hard=part.endsWith("'");const idx=parseInt(part)+(hard?0x80000000:0);node=await ckdPriv(node,idx);}return node;}
+// ---------- addresses ----------
+function p2pkhAddress(pub){return b58check(concat(new Uint8Array([0x00]),hash160(pub)));}
+function p2wpkhAddress(pub){return segwitAddress(hash160(pub),"bc");}
+// ---------- ECDSA sign (RFC6979) ----------
+function signECDSA(privBytes,hashBytes){
+  let d=0n;for(const b of privBytes)d=d*256n+BigInt(b);
+  let z=0n;for(const b of hashBytes)z=z*256n+BigInt(b);
+  const bx=concat(privBytes,hashBytes);
+  let v=new Uint8Array(32).fill(1),k=new Uint8Array(32).fill(0);
+  k=hmac256(k,concat(v,new Uint8Array([0]),bx)); v=hmac256(k,v);
+  k=hmac256(k,concat(v,new Uint8Array([1]),bx)); v=hmac256(k,v);
+  while(true){
+    v=hmac256(k,v); let kk=0n;for(const b of v)kk=kk*256n+BigInt(b);
+    if(kk>=1n&&kk<N){const R=ptMul(kk);const r=mod(R[0],N);if(r!==0n){let s=mod(inv(kk,N)*(z+r*d),N);if(s!==0n){if(s>N/2n)s=N-s;return{r,s};}}}
+    k=hmac256(k,concat(v,new Uint8Array([0]))); v=hmac256(k,v);
+  }
+}
+function derSig(r,s){function enc(x){let h=x.toString(16);if(h.length%2)h="0"+h;let b=hexToBytes(h);if(b[0]&0x80)b=concat(new Uint8Array([0]),b);return concat(new Uint8Array([2,b.length]),b);}const body=concat(enc(r),enc(s));return concat(new Uint8Array([0x30,body.length]),body);}
+// ---------- tx building ----------
+function parseTx(hex){const raw=hexToBytes(hex);let p=0;const rd=n=>{const o=raw.slice(p,p+n);p+=n;return o;};const rdv=()=>{const b=raw[p++];if(b<253)return b;if(b===253){const v=raw[p]|(raw[p+1]<<8);p+=2;return v;}if(b===254){const v=new DataView(raw.buffer,p,4).getUint32(0,true);p+=4;return v;}throw new Error("varint too large");};
+  const version=rd(4);let segwit=false;if(raw[p]===0&&raw[p+1]!==0){segwit=true;p+=2;}
+  const nin=rdv();const inputs=[];for(let i=0;i<nin;i++){const txid=rd(32).slice().reverse();const vout=new DataView(raw.buffer,p,4).getUint32(0,true);p+=4;const sl=rdv();const script=rd(sl);const seq=rd(4);inputs.push({txid,vout,script,seq,witness:[]});}
+  const nout=rdv();const outputs=[];for(let i=0;i<nout;i++){const val=rd(8);const sl=rdv();const script=rd(sl);outputs.push({value:val,script});}
+  if(segwit){for(const inp of inputs){const nw=rdv();for(let j=0;j<nw;j++){const l=rdv();inp.witness.push(rd(l));}}}
+  const locktime=rd(4);return{version,segwit,inputs,outputs,locktime};}
+function sighashLegacy(tx,inputIdx,scriptCode,hashType){
+  const parts=[tx.version,varint(tx.inputs.length)];
+  tx.inputs.forEach((inp,i)=>{parts.push(inp.txid.slice().reverse());parts.push(u32le(new DataView(inp.vout.buffer?inp.vout:u32le(inp.vout)).getUint32?inp.vout:inp.vout));});
+  // simpler: rebuild below in serializeForSighash
+  return serializeForSighash(tx,inputIdx,scriptCode,hashType);
+}
+function serializeForSighash(tx,inputIdx,scriptCode,hashType){
+  const parts=[tx.version,varint(tx.inputs.length)];
+  tx.inputs.forEach((inp,i)=>{const rev=inp.txid.slice().reverse();const vo=new Uint8Array(4);new DataView(vo.buffer).setUint32(0,inp.vout,true);const sc=i===inputIdx?scriptCode:new Uint8Array(0);parts.push(rev,vo,varint(sc.length),sc,inp.seq);});
+  parts.push(varint(tx.outputs.length));
+  tx.outputs.forEach(o=>{parts.push(o.value,varint(o.script.length),o.script);});
+  parts.push(tx.locktime,u32le(hashType));
+  return sha256d(concat(...parts));
+}
+function sighashWitnessV0(tx,inputIdx,scriptCode,amount,hashType){
+  let hashPrevouts=0,hashSeq=0,hashOutputs=0;
+  const po=[],sq=[],ou=[];
+  tx.inputs.forEach(inp=>{po.push(inp.txid.slice().reverse());const vo=new Uint8Array(4);new DataView(vo.buffer).setUint32(0,inp.vout,true);po.push(vo);sq.push(inp.seq);});
+  tx.outputs.forEach(o=>{ou.push(o.value,varint(o.script.length),o.script);});
+  hashPrevouts=sha256d(concat(...po));hashSeq=sha256d(concat(...sq));hashOutputs=sha256d(concat(...ou));
+  const inp=tx.inputs[inputIdx];const vo=new Uint8Array(4);new DataView(vo.buffer).setUint32(0,inp.vout,true);
+  const pre=concat(tx.version,hashPrevouts,hashSeq,inp.txid.slice().reverse(),vo,varint(scriptCode.length),scriptCode,u64le(amount),inp.seq,hashOutputs,tx.locktime,u32le(hashType));
+  return sha256d(pre);
+}
+function serializeTx(tx){
+  const parts=[tx.version];const hasWit=tx.inputs.some(i=>i.witness&&i.witness.length);
+  if(hasWit)parts.push(new Uint8Array([0,1]));
+  parts.push(varint(tx.inputs.length));
+  tx.inputs.forEach(inp=>{const vo=new Uint8Array(4);new DataView(vo.buffer).setUint32(0,inp.vout,true);parts.push(inp.txid.slice().reverse(),vo,varint(inp.script.length),inp.script,inp.seq);});
+  parts.push(varint(tx.outputs.length));
+  tx.outputs.forEach(o=>{parts.push(o.value,varint(o.script.length),o.script);});
+  if(hasWit){tx.inputs.forEach(inp=>{parts.push(varint(inp.witness.length));inp.witness.forEach(w=>parts.push(varint(w.length),w));});}
+  parts.push(tx.locktime);return bytesToHex(concat(...parts));
+}
+function scriptP2PKH(addr){const body=b58checkDecode(addr);if(body[0]!==0||body.length!==21)throw new Error("not a P2PKH address");return concat(new Uint8Array([0x76,0xa9,0x14]),body.slice(1),new Uint8Array([0x88,0xac]));}
+function scriptP2WPKH(addr){if(!addr.startsWith("bc1q"))throw new Error("not a bech32 address");const body=b58checkDecodeSafe(addr);return body;}
+function b58checkDecodeSafe(){throw new Error("internal");}
+function addressToScript(addr){
+  if(addr.startsWith("bc1q")){
+    // decode bech32 manually
+    const pos=addr.lastIndexOf("1");const dataPart=addr.slice(pos+1);const vals=[];for(const c of dataPart){const i=B32A.indexOf(c);if(i<0)throw new Error("bad bech32");vals.push(i);}const dv=vals.slice(0,-6);const witver=dv[0];const prog=new Uint8Array(convertBits(dv.slice(1),5,8,false));return concat(new Uint8Array([witver===0?0:0x50+witver,prog.length]),prog);
+  }
+  const body=b58checkDecode(addr);
+  if(body[0]===0x00&&body.length===21)return concat(new Uint8Array([0x76,0xa9,0x14]),body.slice(1),new Uint8Array([0x88,0xac]));
+  if(body[0]===0x05&&body.length===21)return concat(new Uint8Array([0xa9,0x14]),body.slice(1),new Uint8Array([0x87]));
+  throw new Error("unsupported address type");
+}
+function signInput(tx,idx,priv,pub,scriptCode,amount,isWitness){
+  const SIGHASH_ALL=1;let hash;
+  if(isWitness){hash=sighashWitnessV0(tx,idx,scriptCode,amount,SIGHASH_ALL);}else{hash=serializeForSighash(tx,idx,scriptCode,SIGHASH_ALL);}
+  const{r,s}=signECDSA(priv,hash);const sig=concat(derSig(r,s),new Uint8Array([SIGHASH_ALL]));
+  if(isWitness){tx.inputs[idx].witness=[sig,pub];tx.inputs[idx].script=new Uint8Array(0);}
+  else{tx.inputs[idx].script=concat(varint(sig.length),sig,varint(pub.length),pub);}
+  return tx;
+}
+return {sha256,sha512,ripemd160,hash160,bytesToHex,hexToBytes,b58check,b58decode,b58checkDecode,p2pkhAddress,p2wpkhAddress,entropyToMnemonic,mnemonicValid,mnemonicToSeed,derivePath,pubkeyFromPriv,addressToScript,parseTx,serializeTx,signInput,concat,varint,u64le,WORDS};
+})();
+if (typeof module!=="undefined") module.exports = FSW;
+
+"use strict";
+/* QRGen — compact QR encoder (byte mode, ECC level M, versions 1-6).
+   Structure follows Nayuki's QR-Code-generator design (MIT License).
+   Created by OPS' Broker. */
+const QRGen=(()=>{
+const EXP=new Uint8Array(512),LOG=new Uint8Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d;}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];})();
+const gfMul=(x,y)=>(x&&y)?EXP[LOG[x]+LOG[y]]:0;
+function rsGenerator(deg){
+  let poly=[1]; // highest-degree first
+  for(let i=0;i<deg;i++){
+    const np=new Array(poly.length+1).fill(0);
+    for(let j=0;j<poly.length;j++){ np[j]^=poly[j]; np[j+1]^=gfMul(poly[j],EXP[i]); }
+    poly=np;
+  }
+  return poly; // length deg+1, leading 1
+}
+function rsRemainder(data,gen){
+  const deg=gen.length-1, res=new Uint8Array(deg);
+  for(const b of data){
+    const factor=b^res[0];
+    res.copyWithin(0,1); res[deg-1]=0;
+    for(let j=0;j<deg;j++) res[j]^=gfMul(gen[j+1],factor);
+  }
+  return res;
+}
+const DATA_CW=[16,28,44,64,86,108];       // ECC M data codewords, v1..v6
+const ECC_BLK=[10,16,26,18,24,16];
+const NUM_BLK=[1,1,1,2,2,4];
+const ALIGN=[[ ],[6,18],[6,22],[6,26],[6,30],[6,34]];
+function encode(text){
+  const bytes=Array.from(new TextEncoder().encode(text));
+  let ver=-1;
+  for(let v=0;v<6;v++){ if(4+8+bytes.length*8<=DATA_CW[v]*8){ver=v;break;} }
+  if(ver<0) throw new Error("text too long for QR v6");
+  // assemble data bitstream
+  const bits=[];
+  const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+  push(0x4,4); push(bytes.length,8); bytes.forEach(b=>push(b,8));
+  const cap=DATA_CW[ver]*8;
+  push(0,Math.min(4,cap-bits.length));
+  while(bits.length%8)bits.push(0);
+  const data=[];
+  for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+  for(let pad=0xEC;data.length<DATA_CW[ver];pad^=0xEC^0x11) data.push(pad);
+  // blocks + ecc + interleave
+  const nb=NUM_BLK[ver], eccLen=ECC_BLK[ver], gen=rsGenerator(eccLen);
+  const perBlock=DATA_CW[ver]/nb, blocks=[], eccs=[];
+  for(let i=0;i<nb;i++){const blk=data.slice(i*perBlock,(i+1)*perBlock);blocks.push(blk);eccs.push(Array.from(rsRemainder(blk,gen)));}
+  const final=[];
+  for(let i=0;i<perBlock;i++)for(let b=0;b<nb;b++)final.push(blocks[b][i]);
+  for(let i=0;i<eccLen;i++)for(let b=0;b<nb;b++)final.push(eccs[b][i]);
+  return drawMatrix(ver,final);
+}
+function drawMatrix(verIdx,dataCw){
+  const ver=verIdx+1, size=ver*4+17;
+  const m=[], fn=[];
+  for(let y=0;y<size;y++){m.push(new Array(size).fill(0));fn.push(new Array(size).fill(false));}
+  const setF=(x,y,v)=>{if(0<=x&&x<size&&0<=y&&y<size){m[y][x]=v;fn[y][x]=true;}};
+  // timing
+  for(let i=0;i<size;i++){ setF(i,6,i%2===0?1:0); setF(6,i,i%2===0?1:0); }
+  // finders + separators
+  function finder(cx,cy){
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const xx=cx+dx, yy=cy+dy, d=Math.max(Math.abs(dx),Math.abs(dy));
+      setF(xx,yy,(d!==2&&d!==4)?1:0);
+    }
+  }
+  finder(3,3); finder(size-4,3); finder(3,size-4);
+  // alignment
+  const pos=ALIGN[verIdx];
+  for(const a of pos)for(const b of pos){
+    if((a===6&&b===6)||(a===6&&b===size-7)||(a===size-7&&b===6)) continue;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+      const d=Math.max(Math.abs(dx),Math.abs(dy));
+      setF(b+dx,a+dy,d!==1?1:0);
+    }
+  }
+  // reserve format + dark module
+  for(let i=0;i<9;i++){ if(!fn[8][i])setF(i,8,0); if(!fn[i][8])setF(8,i,0); }
+  for(let i=0;i<8;i++) setF(size-1-i,8,0);
+  for(let i=0;i<7;i++) setF(8,size-1-i,0);
+  setF(8,size-8,0); // dark module cell
+  setF(8,size-4*1-1+0,1); // placeholder corrected below
+  m[size-4*ver-1+ (ver? 0:0)][8]=0; // reset
+  setF(8,size-7,1); // dark module at (8, 4*ver+9) in (x,y) => y = size-1- (size-1-(4ver+9))... set directly:
+  fn[size-(4*ver+9)][8]=true; m[size-(4*ver+9)][8]=1;
+  // data placement (mask applied later per-candidate)
+  const dataBits=[];
+  dataCw.forEach(b=>{for(let i=7;i>=0;i--)dataBits.push((b>>>i)&1);});
+  let rem=[0,7,7,7,7,7][verIdx]; for(let i=0;i<rem;i++)dataBits.push(0);
+  function place(mask){
+    const mm=m.map(row=>row.slice());
+    let i=0, dir=-1;
+    for(let right=size-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<size;vert++){
+        const y=dir<0?size-1-vert:vert;
+        for(let j=0;j<2;j++){
+          const x=right-j;
+          if(!fn[y][x]){
+            let bit=i<dataBits.length?dataBits[i++]:0;
+            let inv=false;
+            switch(mask){
+              case 0:inv=(x+y)%2===0;break; case 1:inv=y%2===0;break;
+              case 2:inv=x%3===0;break; case 3:inv=(x+y)%3===0;break;
+              case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;
+              case 5:inv=(x*y)%2+(x*y)%3===0;break;
+              case 6:inv=((x*y)%2+(x*y)%3)%2===0;break;
+              case 7:inv=((x+y)%2+(x*y)%3)%2===0;break;
+            }
+            if(inv)bit^=1;
+            mm[y][x]=bit;
+          }
+        }
+      }
+      dir=-dir;
+    }
+    // format bits
+    const fdata=(0b00<<3)|mask; let rem2=fdata;
+    for(let k=0;k<10;k++)rem2=(rem2<<1)^(((rem2>>>9)&1)*0x537);
+    const fbits=((fdata<<10)|rem2)^0x5412;
+    const getBit=(n,i)=>(n>>>i)&1;
+    for(let k=0;k<=5;k++)mm[k][8]=getBit(fbits,k);
+    mm[7][8]=getBit(fbits,6); mm[8][8]=getBit(fbits,7); mm[8][7]=getBit(fbits,8);
+    for(let k=9;k<15;k++)mm[8][14-k]=getBit(fbits,k);
+    for(let k=0;k<8;k++)mm[8][size-1-k]=getBit(fbits,k);
+    for(let k=8;k<15;k++)mm[size-15+k][8]=getBit(fbits,k);
+    mm[size-8][8]=1; // dark module
+    return mm;
+  }
+  function penalty(mm){
+    let score=0;
+    // rule 1
+    for(let pass=0;pass<2;pass++){
+      for(let a=0;a<size;a++){
+        let run=1;
+        for(let b=1;b<size;b++){
+          const cur=pass?mm[b][a]:mm[a][b], prev=pass?mm[b-1][a]:mm[a][b-1];
+          if(cur===prev)run++; else { if(run>=5)score+=3+(run-5); run=1; }
+        }
+        if(run>=5)score+=3+(run-5);
+      }
+    }
+    // rule 2
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)
+      if(mm[y][x]===mm[y][x+1]&&mm[y][x]===mm[y+1][x]&&mm[y][x]===mm[y+1][x+1])score+=3;
+    // rule 3
+    const pat=[1,0,1,1,1,0,1];
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      let ok=true; for(let k=0;k<7;k++){ if(x+k>=size||mm[y][x+k]!==pat[k]){ok=false;break;} }
+      if(ok){
+        let light=false;
+        if(x>=4&&[0,1,2,3].every(k=>mm[y][x-1-k]===0))light=true;
+        if(x+11<=size&&[0,1,2,3].every(k=>mm[y][x+7+k]===0))light=true;
+        if(light)score+=40;
+      }
+      ok=true; for(let k=0;k<7;k++){ if(y+k>=size||mm[y+k][x]!==pat[k]){ok=false;break;} }
+      if(ok){
+        let light=false;
+        if(y>=4&&[0,1,2,3].every(k=>mm[y-1-k][x]===0))light=true;
+        if(y+11<=size&&[0,1,2,3].every(k=>mm[y+7+k][x]===0))light=true;
+        if(light)score+=40;
+      }
+    }
+    // rule 4
+    let dark=0; mm.forEach(r=>r.forEach(v=>dark+=v));
+    const total=size*size, k=Math.ceil(Math.abs(dark*20-total*10)/total)-1;
+    score+=Math.max(0,k)*10;
+    return score;
+  }
+  let best=null,bestScore=Infinity;
+  for(let mask=0;mask<8;mask++){ const cand=place(mask); const s=penalty(cand); if(s<bestScore){bestScore=s;best=cand;} }
+  return { size, get:(x,y)=>best[y][x] };
+}
+return { encode };
+})();
+
+</script>
+<script>
+"use strict";
+/* FinSwap Wallet app logic. Created by OPS' Broker. */
+const $=id=>document.getElementById(id);
+const LS_KEY="fsww.v1";
+const ASSETS=[
+ {sym:"GOLD", name:"Gold", sub:"Gold-backed · Counterparty", color:"#a07d10", mark:"Au", xcpAsset:null, gold:true},
+ {sym:"BTC", name:"Bitcoin", sub:"Bitcoin blockchain", color:"#e07f13", mark:"₿", xcpAsset:"BTC"},
+ {sym:"XCP", name:"Bitcoin Credits (XCP)", sub:"Counterparty · Bitcoin credits", color:"#4a6fa5", mark:"X", xcpAsset:"XCP"},
+ {sym:"WEALTHTICKET", name:"WEALTHTICKET", sub:"Counterparty asset", color:"#177245", mark:"W", xcpAsset:"WEALTHTICKET"},
+ {sym:"PERFECTCERTS", name:"PERFECTCERTS", sub:"Counterparty asset", color:"#6b4fa1", mark:"P", xcpAsset:"PERFECTCERTS"},
+ {sym:"BRICSCOIN", name:"BRICSCOIN", sub:"Counterparty asset", color:"#8a3324", mark:"B", xcpAsset:"BRICSCOIN"}
+];
+let store={wallets:[],activeId:null,defaultId:null}; // in memory only — persisted form is the encrypted vault below
+let derived={}; // walletId -> {segwit, legacy, pubSeg, pubLeg, privSeg, privLeg}
+let btcPrice=null;
+/* ---------- encrypted vault ----------
+   The wallet store (labels + recovery phrases) is NEVER written to local
+   storage in plain text. It is encrypted with AES-GCM under a key derived
+   from the user's wallet password (PBKDF2-SHA-256, 250,000 rounds, random
+   16-byte salt; fresh 12-byte IV on every write). The password and the key
+   live only in memory while the wallet is unlocked. A separate encrypted
+   check token lets the app prove a password is right or wrong without
+   touching the wallet data: a wrong password simply cannot decrypt. */
+const VAULT_KEY="fsww.vault.v1";
+const VAULT_CHECK_TEXT="FSW-VAULT-OK";
+const PBKDF2_ITER=250000;
+const AUTOLOCK_MS=5*60*1000;
+let vaultKey=null;      // CryptoKey, memory only
+let vaultSalt=null;     // Uint8Array mirroring the saved vault record
+let saveChain=Promise.resolve();
+let lockMode=null;      // "unlock" | "setup" | "migrate"
+let lockResolve=null;
+let migrationStore=null;
+try{ const s=JSON.parse(localStorage.getItem(LS_KEY)); if(s&&Array.isArray(s.wallets)&&s.wallets.length) migrationStore=s; }catch(e){}
+function b64enc(bytes){ let s=""; for(const b of bytes) s+=String.fromCharCode(b); return btoa(s); }
+function b64dec(s){ const bin=atob(s); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+async function deriveVaultKey(pw,salt){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:PBKDF2_ITER,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptWithKey(key,plaintext){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plaintext));
+  return {iv:b64enc(iv), data:b64enc(new Uint8Array(ct))};
+}
+async function decryptWithKey(key,rec){
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64dec(rec.iv)},key,b64dec(rec.data));
+  return new TextDecoder().decode(pt);
+}
+function readVault(){ try{ const v=JSON.parse(localStorage.getItem(VAULT_KEY)); if(v&&v.data&&v.salt&&v.check) return v; }catch(e){} return null; }
+function isLocked(){ return !!readVault() && !vaultKey; }
+async function writeVault(){
+  if(!vaultKey||!vaultSalt) return;
+  const check=await encryptWithKey(vaultKey,VAULT_CHECK_TEXT);
+  const body=await encryptWithKey(vaultKey,JSON.stringify(store));
+  localStorage.setItem(VAULT_KEY,JSON.stringify({v:1,kdf:"PBKDF2-SHA-256",iter:PBKDF2_ITER,salt:b64enc(vaultSalt),check:check,iv:body.iv,data:body.data}));
+}
+function saveStore(){ // encrypted save; existing call sites stay synchronous — writes are chained in order
+  if(!vaultKey) return Promise.resolve();
+  saveChain=saveChain.then(()=>writeVault()).catch(()=>{});
+  return saveChain;
+}
+async function tryUnlock(pw){
+  const v=readVault(); if(!v||!pw) return false;
+  const salt=b64dec(v.salt);
+  try{
+    const key=await deriveVaultKey(pw,salt);
+    if((await decryptWithKey(key,v.check))!==VAULT_CHECK_TEXT) return false;
+    const s=JSON.parse(await decryptWithKey(key,v));
+    if(!s||!Array.isArray(s.wallets)) return false;
+    store=s; vaultKey=key; vaultSalt=salt;
+    try{ localStorage.removeItem(LS_KEY); }catch(e){} // any pre-vault plain-text copy goes away at first unlock
+    return true;
+  }catch(e){ return false; }
+}
+async function verifyPassword(pw){
+  const v=readVault(); if(!v||!pw) return false;
+  try{
+    const key=await deriveVaultKey(pw,b64dec(v.salt));
+    return (await decryptWithKey(key,v.check))===VAULT_CHECK_TEXT;
+  }catch(e){ return false; }
+}
+async function setVaultPassword(pw,initialStore){
+  vaultSalt=crypto.getRandomValues(new Uint8Array(16));
+  vaultKey=await deriveVaultKey(pw,vaultSalt);
+  if(initialStore) store=initialStore;
+  await writeVault();
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+}
+/* ---------- lock screen ---------- */
+function showLock(mode){
+  lockMode=mode;
+  const ls=$("lockScreen"); if(!ls) return;
+  ls.classList.remove("hidden");
+  $("lockMsg").innerHTML=""; $("lockPw").value=""; $("lockPw2").value="";
+  $("lockPw2Wrap").classList.toggle("hidden",mode==="unlock");
+  $("lockCancel").classList.toggle("hidden",mode!=="setup");
+  $("lockForgotWrap").classList.toggle("hidden",mode!=="unlock");
+  if(mode==="unlock"){
+    $("lockTitle").textContent="Wallet locked";
+    $("lockBtn").textContent="Unlock";
+    $("lockText").textContent="Enter your wallet password to open FinSwap Wallet on this device. Your recovery phrase is stored on this device encrypted under this password — the password is the only way in here, and FinSwap cannot reset it for you.";
+  }else if(mode==="migrate"){
+    $("lockTitle").textContent="Protect your wallet with a password";
+    $("lockBtn").textContent="Lock my wallet with this password";
+    $("lockText").textContent="A wallet was found on this device stored without a password — anyone with this device could read its recovery phrase. Set a wallet password now: the phrase is re-stored encrypted under your password and the unprotected copy is deleted. FinSwap cannot recover this password for you. If you lose both the password and your paper recovery phrase, the wallet cannot be opened.";
+  }else{
+    $("lockTitle").textContent="Set your wallet password";
+    $("lockBtn").textContent="Set password";
+    $("lockText").textContent="Your recovery phrase will be stored on this device locked with this password — encrypted with AES-GCM, never in plain text. Choose a password you will remember (at least 8 characters) and type it twice. FinSwap cannot recover this password for you. If you lose both this password and your paper recovery phrase, the wallet cannot be opened. With the paper phrase you can always recover the wallet and set a new password.";
+  }
+  setTimeout(()=>{ try{ $("lockPw").focus(); }catch(e){} },60);
+}
+function hideLock(resolved){
+  $("lockScreen").classList.add("hidden");
+  lockMode=null;
+  if(lockResolve){ const r=lockResolve; lockResolve=null; r(resolved!==false); }
+}
+function ensureUnlocked(){
+  if(vaultKey) return Promise.resolve(true);
+  if(readVault()) showLock("unlock");
+  else if(migrationStore) showLock("migrate");
+  else showLock("setup");
+  return new Promise(res=>{ lockResolve=res; });
+}
+async function afterUnlock(){
+  $("lockNowBtn").classList.remove("hidden");
+  renderSecurity();
+  startAutolock();
+  const w=activeWallet();
+  if(w){ if(store.defaultId&&store.wallets.some(x=>x.id===store.defaultId)) store.activeId=store.defaultId; await deriveWallet(activeWallet()); }
+  renderChip();
+}
+function lockWallet(){
+  vaultKey=null; derived={}; store={wallets:[],activeId:null,defaultId:null};
+  stopAutolock();
+  $("lockNowBtn").classList.add("hidden");
+  renderChip(); renderSecurity();
+  if(readVault()) showLock("unlock");
+  route();
+}
+let autolockTimer=null;
+function startAutolock(){ stopAutolock(); autolockTimer=setTimeout(()=>{ if(vaultKey){ lockWallet(); toast("Wallet locked itself after 5 minutes without use — enter your password to open it again"); } },AUTOLOCK_MS); }
+function stopAutolock(){ if(autolockTimer){ clearTimeout(autolockTimer); autolockTimer=null; } }
+["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{ if(vaultKey) startAutolock(); },{passive:true}));
+$("lockBtn").addEventListener("click",async()=>{
+  const mode=lockMode, pw=$("lockPw").value, msg=$("lockMsg");
+  if(mode==="unlock"){
+    if(!pw){ msg.innerHTML='<div class="err">Enter your wallet password.</div>'; return; }
+    $("lockBtn").disabled=true;
+    const ok=await tryUnlock(pw);
+    $("lockBtn").disabled=false;
+    if(!ok){ msg.innerHTML='<div class="err">That password does not open this wallet — nothing was decrypted. Check the password and try again, or recover with your recovery phrase below.</div>'; $("lockPw").value=""; return; }
+    await afterUnlock();
+    hideLock(true);
+    toast("Wallet unlocked");
+    route();
+  }else{
+    const pw2=$("lockPw2").value;
+    if(pw.length<8){ msg.innerHTML='<div class="err">Use at least 8 characters for the wallet password.</div>'; return; }
+    if(pw!==pw2){ msg.innerHTML='<div class="err">The two passwords do not match.</div>'; return; }
+    $("lockBtn").disabled=true;
+    try{
+      if(mode==="migrate"&&migrationStore){ await setVaultPassword(pw,migrationStore); migrationStore=null; }
+      else await setVaultPassword(pw,store);
+    }finally{ $("lockBtn").disabled=false; }
+    await afterUnlock();
+    hideLock(true);
+    toast(mode==="migrate" ? "Wallet locked under your password — the unprotected copy is deleted" : "Wallet password set — your wallet is stored encrypted on this device");
+    route();
+  }
+});
+$("lockCancel").addEventListener("click",()=>hideLock(false));
+$("lockPw").addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); $("lockBtn").click(); } });
+$("lockPw2").addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); $("lockBtn").click(); } });
+$("lockForgot").addEventListener("click",()=>{
+  if(!confirm("This removes the password-locked copy of your wallet from this device. Your funds stay on the Bitcoin blockchain — nothing moves. You can then recover the wallet with its 12-word recovery phrase and set a new password. Continue only if you have the phrase written down.")) return;
+  try{ localStorage.removeItem(VAULT_KEY); localStorage.removeItem(LS_KEY); }catch(e){}
+  vaultKey=null; vaultSalt=null; migrationStore=null; derived={}; store={wallets:[],activeId:null,defaultId:null};
+  $("lockNowBtn").classList.add("hidden");
+  hideLock(false);
+  renderChip(); renderSecurity(); route();
+  toast("Locked copy removed — recover with your recovery phrase to get back in",5000);
+  location.hash="#/recover";
+});
+$("lockNowBtn").addEventListener("click",()=>lockWallet());
+$("lockNowBtn2").addEventListener("click",()=>lockWallet());
+function renderSecurity(){
+  const el=$("securityStatus"); if(!el) return;
+  el.innerHTML = readVault()
+    ? "Recovery phrases on this device are stored <b>encrypted</b> (AES-GCM) under your wallet password — never in plain text. The wallet locks itself after 5 minutes without use, and your password is asked again before the recovery phrase is shown or a payment is signed."
+    : "No wallet password is set on this device yet. You set one before any wallet is saved here, and from then on the recovery phrase is stored encrypted under it — never in plain text.";
+}
+$("changePwBtn").addEventListener("click",async()=>{
+  const msg=$("changePwMsg");
+  const cur=$("curPw").value, nw=$("newPw").value, nw2=$("newPw2").value;
+  if(!(await verifyPassword(cur))){ msg.innerHTML='<div class="err">The current password is not correct — nothing changed.</div>'; return; }
+  if(nw.length<8){ msg.innerHTML='<div class="err">Use at least 8 characters for the new password.</div>'; return; }
+  if(nw!==nw2){ msg.innerHTML='<div class="err">The two new passwords do not match.</div>'; return; }
+  vaultSalt=crypto.getRandomValues(new Uint8Array(16));
+  vaultKey=await deriveVaultKey(nw,vaultSalt);
+  await writeVault();
+  $("curPw").value=""; $("newPw").value=""; $("newPw2").value="";
+  msg.innerHTML='<div class="ok">Password changed. Your wallets are now stored encrypted under the new password.</div>';
+});
+function activeWallet(){ return store.wallets.find(w=>w.id===store.activeId)||store.wallets[0]||null; }
+function toast(msg,ms){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),ms||3200); }
+function fmtQty(n,d){ if(n===null||n===undefined||isNaN(n)) return "—"; return Number(n).toLocaleString("en-US",{maximumFractionDigits:d===undefined?8:d}); }
+function fmtUSD(n){ if(n===null||n===undefined||isNaN(n)) return "—"; return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+async function deriveWallet(w){
+  if(derived[w.id]) return derived[w.id];
+  const seed=await FSW.mnemonicToSeed(w.mnemonic,"");
+  const n84=await FSW.derivePath(seed,"m/84'/0'/0'/0/0");
+  const n44=await FSW.derivePath(seed,"m/44'/0'/0'/0/0");
+  const pubSeg=FSW.pubkeyFromPriv(n84.key), pubLeg=FSW.pubkeyFromPriv(n44.key);
+  derived[w.id]={segwit:FSW.p2wpkhAddress(pubSeg), legacy:FSW.p2pkhAddress(pubLeg), pubSeg, pubLeg, privSeg:n84.key, privLeg:n44.key};
+  return derived[w.id];
+}
+
+/* ---------- router ---------- */
+const PAGES=["home","send","receive","swap","accounts","create","recover","backup","status","terms","connections","install"];
+function route(){
+  let h=(location.hash||"#/home").replace(/^#\//,"").split("?")[0];
+  if(!PAGES.includes(h)) h="home";
+  PAGES.forEach(p=>{ const el=$("page-"+p); if(el) el.classList.toggle("on",p===h); });
+  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===h||(h==="create"||h==="recover"||h==="backup")&&a.dataset.nav==="accounts"));
+  window.scrollTo(0,0);
+  if(h==="home") renderHome();
+  if(h==="receive") renderReceive();
+  if(h==="accounts") renderAccounts();
+  if(h==="backup") renderBackup();
+  if(h==="send") renderSend();
+}
+window.addEventListener("hashchange",route);
+window.addEventListener("scroll",()=>{ $("toTop").classList.toggle("show",window.scrollY>420); },{passive:true});
+$("toTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+
+/* ---------- header chip ---------- */
+function renderChip(){
+  if(isLocked()){ $("acctChip").textContent="🔒 Wallet locked"; return; }
+  const w=activeWallet();
+  $("acctChip").textContent = w ? (w.label+" · "+(derived[w.id]?shortAddr(derived[w.id].segwit):"…")) : "No wallet yet";
+}
+function shortAddr(a){ return a ? a.slice(0,10)+"…"+a.slice(-6) : ""; }
+$("acctChip").addEventListener("click",()=>{ location.hash="#/accounts"; });
+
+/* ---------- home / balances ---------- */
+function assetRowHTML(a){
+  return `<tr><td><span class="asset-name"><span class="asset-ic" style="background:${a.color}">${a.mark}</span><span>${a.name}<span class="asset-sub">${a.sub}</span></span></span></td>`+
+  `<td class="num" id="bal-${a.sym}">—</td><td class="num" id="px-${a.sym}">—</td><td class="num" id="val-${a.sym}">—</td></tr>`;
+}
+$("assetRows").innerHTML = ASSETS.map(assetRowHTML).join("");
+let recvKind="btc";
+async function renderHome(){
+  const w=activeWallet();
+  $("noWalletPanel").classList.toggle("hidden",!!w);
+  if(!w){ $("homeAcctName").textContent="No wallet yet"; $("homeTotal").textContent="—"; $("homeAddrs").innerHTML=""; renderChip(); return; }
+  const d=await deriveWallet(w);
+  $("homeAcctName").textContent=w.label;
+  $("homeAddrs").innerHTML=`<span class="addr-pill"><b>BTC</b> <span class="mono">${d.segwit}</span></span><span class="addr-pill"><b>Counterparty</b> <span class="mono">${d.legacy}</span></span>`;
+  renderChip();
+  fetchBalances(w,d);
+}
+async function fetchBalances(w,d){
+  $("balMsg").innerHTML="";
+  let btcTotal=0, prices={};
+  try{
+    const pr=await (await fetch("https://mempool.space/api/v1/prices")).json();
+    btcPrice=pr.USD; prices.BTC=pr.USD;
+  }catch(e){}
+  for(const addr of [d.segwit,d.legacy]){
+    try{
+      const info=await (await fetch("https://mempool.space/api/address/"+addr)).json();
+      const sat=(info.chain_stats.funded_txo_sum-info.chain_stats.spent_txo_sum)+(info.mempool_stats.funded_txo_sum-info.mempool_stats.spent_txo_sum);
+      btcTotal+=sat/1e8;
+    }catch(e){}
+  }
+  setBal("BTC",btcTotal,prices.BTC);
+  let xcpBals={};
+  try{
+    const r=await (await fetch("https://api.counterparty.io/v2/addresses/"+d.legacy+"/balances")).json();
+    const list=(r.result||r.data||[]);
+    for(const b of list){ const q=(b.quantity_normalized!==undefined)?Number(b.quantity_normalized):Number(b.quantity)/Math.pow(10,b.divisible?8:0); xcpBals[b.asset]=q; }
+  }catch(e){ $("balMsg").innerHTML='<div class="note">Counterparty balances could not be loaded just now (network or service unavailable) — Bitcoin balance above is read directly from the Bitcoin network. Tap Refresh to try again.</div>'; }
+  let goldTotal=0;
+  for(const a of ASSETS){
+    if(a.sym==="BTC") continue;
+    const q=xcpBals[a.sym];
+    if(a.gold){ if(q!==undefined){ goldTotal+=q; setBal("GOLD",goldTotal,null);} else setBal("GOLD",undefined,null); continue; }
+    setBal(a.sym,q,null);
+  }
+  let totalUSD = btcPrice? btcTotal*btcPrice : null;
+  $("homeTotal").textContent = totalUSD!==null? fmtUSD(totalUSD) : fmtQty(btcTotal)+" BTC";
+  $("homeSub").textContent = "Active account: "+w.label+" · Balances read live from the public networks.";
+}
+function setBal(sym,q,px){
+  const b=$("bal-"+sym), p=$("px-"+sym), v=$("val-"+sym);
+  if(!b) return;
+  b.textContent = (q===undefined)? "—" : fmtQty(q, sym==="BTC"?8:8);
+  p.textContent = px? fmtUSD(px) : "—";
+  v.textContent = (px&&q!==undefined)? fmtUSD(px*q) : "—";
+}
+$("refreshBal").addEventListener("click",()=>renderHome());
+
+/* ---------- receive ---------- */
+function renderReceive(){
+  const w=activeWallet();
+  const addrEl=$("recvAddr");
+  if(!w){ addrEl.textContent="No wallet on this device yet — create or recover one first."; drawQR(""); return; }
+  deriveWallet(w).then(d=>{
+    const addr = recvKind==="btc"? d.segwit : d.legacy;
+    addrEl.textContent=addr;
+    $("recvKind").textContent = recvKind==="btc"
+      ? "For Bitcoin payments. Counterparty assets (XCP, WEALTHTICKET, PERFECTCERTS, gold-backed assets) also arrive here — every Bitcoin address can hold them."
+      : "The classic Counterparty address for this account — the address FreeWallet-style wallets show for XCP and Counterparty assets. Bitcoin sent here arrives in the same account.";
+    $("recvPayLink").href="bitcoin:"+addr;
+    drawQR("bitcoin:"+addr);
+  });
+}
+$("segBtc").addEventListener("click",()=>{ recvKind="btc"; $("segBtc").classList.add("on"); $("segXcp").classList.remove("on"); renderReceive(); });
+$("segXcp").addEventListener("click",()=>{ recvKind="xcp"; $("segXcp").classList.add("on"); $("segBtc").classList.remove("on"); renderReceive(); });
+$("copyAddr").addEventListener("click",async()=>{ const t=$("recvAddr").textContent; if(t&&t.length>20){ try{ await navigator.clipboard.writeText(t); toast("Address copied"); }catch(e){ toast("Copy not available — the address is shown on the page"); } } });
+function drawQR(text){
+  const cv=$("qrCanvas"), ctx=cv.getContext("2d");
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height);
+  if(!text) return;
+  try{
+    const qr=QRGen.encode(text);
+    const n=qr.size, quiet=4, cell=Math.floor(cv.width/(n+quiet*2)), off=Math.floor((cv.width-cell*(n+quiet*2))/2);
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle="#131711";
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(qr.get(x,y)) ctx.fillRect(off+(x+quiet)*cell,off+(y+quiet)*cell,cell,cell);
+  }catch(e){ ctx.fillStyle="#131711"; ctx.font="14px monospace"; ctx.fillText("QR unavailable — use the address below",18,145); }
+}
+
+/* ---------- accounts ---------- */
+async function renderAccounts(){
+  const list=$("walletList");
+  if(!store.wallets.length){ list.innerHTML='<p class="hint">No wallets on this device yet.</p>'; return; }
+  list.innerHTML="";
+  for(const w of store.wallets){
+    const d=await deriveWallet(w);
+    const row=document.createElement("div");
+    row.className="wallet-row"+(activeWallet()&&activeWallet().id===w.id?" active":"");
+    row.innerHTML=`<div class="wr-main"><span class="wr-name"></span>${store.defaultId===w.id?'<span class="tag gold">Default</span>':''}${activeWallet()&&activeWallet().id===w.id?'<span class="tag green">Active</span>':''}<div class="wr-meta">${w.type==="created"?"Created in FinSwap Wallet":"Recovered in FinSwap Wallet"} · <span class="mono">${d.segwit}</span></div></div>`;
+    row.querySelector(".wr-name").textContent=w.label;
+    const bSwitch=document.createElement("button"); bSwitch.className="btn btn-dark btn-sm"; bSwitch.textContent="Use"; bSwitch.addEventListener("click",()=>{ store.activeId=w.id; saveStore(); renderAccounts(); renderChip(); toast(w.label+" is now the active account"); });
+    const bDef=document.createElement("button"); bDef.className="btn btn-line btn-sm"; bDef.textContent="Set default"; bDef.addEventListener("click",()=>{ store.defaultId=w.id; saveStore(); renderAccounts(); toast(w.label+" opens by default"); });
+    const bRen=document.createElement("button"); bRen.className="btn btn-line btn-sm"; bRen.textContent="Rename"; bRen.addEventListener("click",()=>{ const nl=prompt("New label for this account:",w.label); if(nl&&nl.trim()){ w.label=nl.trim(); saveStore(); renderAccounts(); renderChip(); } });
+    const bDel=document.createElement("button"); bDel.className="btn btn-danger btn-sm"; bDel.textContent="Remove"; bDel.addEventListener("click",()=>{ if(confirm("Remove \""+w.label+"\" from this device? The wallet itself is not deleted — it can be recovered with its 12-word phrase. Without the phrase, removing it loses access from this device.")){ store.wallets=store.wallets.filter(x=>x.id!==w.id); delete derived[w.id]; if(store.activeId===w.id) store.activeId=store.wallets[0]?store.wallets[0].id:null; if(store.defaultId===w.id) store.defaultId=store.wallets[0]?store.wallets[0].id:null; saveStore(); renderAccounts(); renderChip(); } });
+    row.append(bSwitch,bDef,bRen,bDel);
+    list.appendChild(row);
+  }
+}
+
+/* ---------- wallet terms agreement (first use) ---------- */
+const TERMS_KEY="fsww.terms.v1";
+function escT(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function termsAccepted(){ try{ return !!localStorage.getItem(TERMS_KEY); }catch(e){ return false; } }
+function requireTerms(){ if(termsAccepted()) return true; toast("Accept the Wallet Terms first \u2014 opening them now"); location.hash="#/terms"; return false; }
+function renderTermsStatus(){
+  const box=$("termsStatus"); if(!box) return;
+  let r=null; try{ r=JSON.parse(localStorage.getItem(TERMS_KEY)); }catch(e){}
+  if(r&&r.name){ box.innerHTML='<div class="ok">Accepted by <b>'+escT(r.name)+'</b> on '+escT(String(r.at||"").slice(0,10))+' \u2014 recorded on this device only (local storage), not sent anywhere.</div>'; const n=$("termsName"); if(n&&!n.value) n.value=r.name; const c=$("termsCheck"); if(c) c.checked=true; }
+  else{ box.innerHTML='<div class="note">Not accepted yet on this device. Wallet creation and recovery stay closed until you accept.</div>'; }
+}
+$("termsAcceptBtn").addEventListener("click",()=>{
+  const name=$("termsName").value.trim();
+  if(!name){ $("termsStatus").innerHTML='<div class="err">Type your full name to accept.</div>'; return; }
+  if(!$("termsCheck").checked){ $("termsStatus").innerHTML='<div class="err">Tick the box to show you accept the terms.</div>'; return; }
+  try{ localStorage.setItem(TERMS_KEY, JSON.stringify({name:name, at:new Date().toISOString(), version:"2026-12-06"})); }catch(e){}
+  renderTermsStatus();
+  toast("Wallet Terms accepted on this device \u2014 you can now create or recover a wallet");
+});
+renderTermsStatus();
+
+/* ---------- create ---------- */
+let pendingMnemonic=null, confirmIdx=2;
+$("genWallet").addEventListener("click",async()=>{
+  if(!requireTerms()) return;
+  if(!(await ensureUnlocked())){ toast("Set a wallet password first — a wallet is only saved once it can be locked with your password"); return; }
+  const ent=new Uint8Array(16); crypto.getRandomValues(ent);
+  pendingMnemonic=FSW.entropyToMnemonic(ent);
+  const words=pendingMnemonic.split(" ");
+  confirmIdx=2+Math.floor(Math.random()*9);
+  $("confirmNum").textContent=confirmIdx+1;
+  $("newPhrase").innerHTML=words.map((w,i)=>`<span>${i+1}. ${w}</span>`).join(" ");
+  $("createOut").classList.remove("hidden");
+  $("createMsg").innerHTML="";
+});
+$("finishCreate").addEventListener("click",async()=>{
+  if(!pendingMnemonic) return;
+  const words=pendingMnemonic.split(" ");
+  const typed=$("confirmWord").value.trim().toLowerCase();
+  if(typed!==words[confirmIdx]){ $("createMsg").innerHTML='<div class="err">That is not word number '+(confirmIdx+1)+'. Check the paper backup and try again.</div>'; return; }
+  if(!vaultKey&&!(await ensureUnlocked())){ $("createMsg").innerHTML='<div class="err">Set your wallet password first — the wallet is only saved once it can be locked with it.</div>'; return; }
+  const label=$("createLabel").value.trim()||("Wallet "+(store.wallets.length+1));
+  const w={id:"w"+Date.now().toString(36), label, type:"created", mnemonic:pendingMnemonic, createdAt:new Date().toISOString()};
+  store.wallets.push(w); store.activeId=w.id; if(!store.defaultId) store.defaultId=w.id;
+  await saveStore(); pendingMnemonic=null;
+  deriveWallet(w).then(()=>{ toast("Wallet created — "+label); location.hash="#/home"; });
+});
+
+/* ---------- recover ---------- */
+$("doRecover").addEventListener("click",async()=>{
+  if(!requireTerms()) return;
+  if(!(await ensureUnlocked())){ $("recoverMsg").innerHTML='<div class="err">Set or enter your wallet password first — the wallet is only saved once it can be locked with it.</div>'; return; }
+  const phrase=$("recoverPhrase").value.trim().toLowerCase().replace(/\s+/g," ");
+  if(!FSW.mnemonicValid(phrase)){ $("recoverMsg").innerHTML='<div class="err">That phrase is not a valid 12-word recovery phrase — check the words and their order. Nothing was imported.</div>'; return; }
+  const label=$("recoverLabel").value.trim()||("Recovered wallet "+(store.wallets.length+1));
+  const w={id:"w"+Date.now().toString(36), label, type:"recovered", mnemonic:phrase, createdAt:new Date().toISOString()};
+  store.wallets.push(w); store.activeId=w.id; if(!store.defaultId) store.defaultId=w.id;
+  await saveStore();
+  $("recoverPhrase").value="";
+  await deriveWallet(w);
+  toast("Wallet recovered — "+label);
+  location.hash="#/home";
+});
+
+/* ---------- backup ---------- */
+function renderBackup(){
+  // The phrase is never rendered on page open — the wallet password is asked every time.
+  $("backupPhrase").classList.add("hidden");
+  $("backupPhrase").innerHTML="—";
+  $("backupPw").value=""; $("backupMsg").innerHTML="";
+  if(!activeWallet()) $("backupMsg").innerHTML='<div class="note">No wallet on this device yet.</div>';
+}
+$("backupShow").addEventListener("click",async()=>{
+  const w=activeWallet(); if(!w){ $("backupMsg").innerHTML='<div class="note">No wallet on this device yet.</div>'; return; }
+  const pw=$("backupPw").value;
+  if(!(await verifyPassword(pw))){ $("backupMsg").innerHTML='<div class="err">That password does not open this wallet — the phrase stays hidden.</div>'; return; }
+  $("backupMsg").innerHTML="";
+  $("backupPhrase").innerHTML=w.mnemonic.split(" ").map((x,i)=>`<span>${i+1}. ${x}</span>`).join(" ");
+  $("backupPhrase").classList.remove("hidden");
+  $("backupPw").value="";
+});
+
+/* ---------- send ---------- */
+function fillAssetSelects(){
+  const opts=ASSETS.map(a=>`<option value="${a.sym}">${a.name}</option>`).join("");
+  $("sendAsset").innerHTML=opts; $("swapFrom").innerHTML=opts; $("swapTo").innerHTML=opts;
+  $("swapTo").value="BTC";
+}
+fillAssetSelects();
+function renderSend(){ $("sendNoWallet").classList.toggle("hidden",!!activeWallet()); }
+$("sendForm").addEventListener("submit",async(ev)=>{
+  ev.preventDefault();
+  const out=$("sendResult"); out.innerHTML="";
+  const w=activeWallet(); if(!w){ out.innerHTML='<div class="err">No wallet on this device yet.</div>'; return; }
+  const asset=$("sendAsset").value, to=$("sendTo").value.trim(), amt=parseFloat($("sendAmt").value);
+  if(!to||!(amt>0)){ out.innerHTML='<div class="err">Enter a recipient address and an amount.</div>'; return; }
+  try{ FSW.addressToScript(to); }catch(e){ out.innerHTML='<div class="err">That does not look like a valid Bitcoin address.</div>'; return; }
+  const pw=$("sendPw").value;
+  if(!(await verifyPassword(pw))){ out.innerHTML='<div class="err">That wallet password is not correct — the payment was not signed and nothing was sent.</div>'; return; }
+  $("sendPw").value="";
+  const d=await deriveWallet(w);
+  if(asset==="BTC"){ await sendBTC(d,to,amt,out); }
+  else{ await sendXCP(d,to,asset,amt,out); }
+});
+async function sendBTC(d,to,amt,out){
+  out.innerHTML='<div class="note">Preparing the payment — reading unspent coins and the live network fee…</div>';
+  try{
+    const feeRates=await (await fetch("https://mempool.space/api/v1/fees/recommended")).json();
+    const rate=feeRates.halfHourFee||feeRates.fastestFee||10;
+    let utxos=[];
+    for(const [addr,kind] of [[d.segwit,"w"],[d.legacy,"l"]]){
+      const u=await (await fetch("https://mempool.space/api/address/"+addr+"/utxo")).json();
+      u.forEach(x=>utxos.push({txid:x.txid,vout:x.vout,value:x.value,kind}));
+    }
+    utxos.sort((a,b)=>b.value-a.value);
+    const target=Math.round(amt*1e8);
+    let picked=[],sum=0,estFee=0;
+    for(const u of utxos){ picked.push(u); sum+=u.value; estFee=Math.ceil((picked.length*68+2*31+10)*rate)+picked.filter(p=>p.kind==="l").length*80*rate; if(sum>=target+estFee) break; }
+    if(!picked.length||sum<target+estFee){ out.innerHTML='<div class="err">Not enough confirmed Bitcoin in this account for that amount plus the network fee. Available: '+(sum/1e8)+' BTC (unconfirmed coins are not spent).</div>'; return; }
+    const change=sum-target-estFee;
+    const tx={version:new Uint8Array([2,0,0,0]),segwit:picked.some(p=>p.kind==="w"),inputs:picked.map(p=>({txid:FSW.hexToBytes(p.txid),vout:p.vout,script:new Uint8Array(0),seq:new Uint8Array([0xff,0xff,0xff,0xff]),witness:[]})),outputs:[{value:FSW.u64le(target),script:FSW.addressToScript(to)}],locktime:new Uint8Array(4)};
+    if(change>=546) tx.outputs.push({value:FSW.u64le(change),script:FSW.addressToScript(d.segwit)});
+    picked.forEach((p,i)=>{
+      if(p.kind==="w"){ const sc=FSW.addressToScript(d.legacy).slice(0); const h160=FSW.hash160(d.pubSeg); const scriptCode=new Uint8Array([0x76,0xa9,0x14,...h160,0x88,0xac]); FSW.signInput(tx,i,d.privSeg,d.pubSeg,scriptCode,p.value,true); }
+      else{ FSW.signInput(tx,i,d.privLeg,d.pubLeg,FSW.addressToScript(d.legacy),p.value,false); }
+    });
+    const raw=FSW.serializeTx(tx);
+    const resp=await fetch("https://mempool.space/api/tx",{method:"POST",body:raw});
+    const text=await resp.text();
+    if(!resp.ok){ out.innerHTML='<div class="err">The network did not accept the broadcast: '+text+'<br><br>The signed transaction was prepared on this device. Nothing was sent.</div>'; return; }
+    out.innerHTML='<div class="ok"><b>Sent.</b> Transaction ID: <span class="mono">'+text+'</span><br>Network fee paid: ~'+(estFee/1e8)+' BTC at '+rate+' sat/vB. Watch it confirm on <a href="https://mempool.space/tx/'+text+'" target="_blank" rel="noopener">mempool.space ↗</a>.</div>';
+  }catch(e){ out.innerHTML='<div class="err">The payment could not be prepared ('+e.message+'). Nothing was broadcast.</div>'; }
+}
+async function sendXCP(d,to,asset,amt,out){
+  out.innerHTML='<div class="note">Preparing the '+asset+' payment through the Counterparty network…</div>';
+  const payload={source:d.legacy,destination:to,asset:asset,quantity:Math.round(amt*1e8),use_enhanced_send:true};
+  try{
+    const r=await fetch("https://api.counterparty.io/v2/addresses/"+d.legacy+"/compose/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>null);
+    const unsigned=j&&j.result&&(j.result.rawtransaction||j.result.tx_hex||j.result.unsigned_tx_hex);
+    if(!r.ok||!unsigned) throw new Error((j&&j.error&&j.error.message)||("compose returned "+r.status));
+    const tx=FSW.parseTx(unsigned);
+    tx.inputs.forEach((inp,i)=>{ FSW.signInput(tx,i,d.privLeg,d.pubLeg,FSW.addressToScript(d.legacy),0,false); });
+    const raw=FSW.serializeTx(tx);
+    const resp=await fetch("https://mempool.space/api/tx",{method:"POST",body:raw});
+    const text=await resp.text();
+    if(!resp.ok) throw new Error("broadcast refused: "+text);
+    out.innerHTML='<div class="ok"><b>Sent.</b> '+amt+' '+asset+' — Transaction ID: <span class="mono">'+text+'</span></div>';
+  }catch(e){
+    out.innerHTML='<div class="warn"><b>Not broadcast.</b> The Counterparty compose service did not complete this payment ('+e.message+'). Your payment request is recorded below exactly as entered — nothing was signed over to anyone and no funds moved.<br><br><span class="mono">SEND '+amt+' '+asset+' FROM '+d.legacy+' TO '+to+'</span><br><br>This flow is labeled <b>not yet verified live</b> on the Status page until a funded test payment confirms it end-to-end.</div>';
+  }
+}
+
+/* ---------- swap ---------- */
+$("swapForm").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const from=$("swapFrom").value, toA=$("swapTo").value, amt=parseFloat($("swapAmt").value);
+  if(!(amt>0)){ $("swapQuote").textContent="Enter an amount to see the fee math."; return; }
+  const fee=amt*0.0025;
+  $("swapQuote").innerHTML="You give <b>"+fmtQty(amt)+" "+from+"</b> → FinSwap swap fee <b>"+fmtQty(fee)+" "+from+" (0.25%)</b> → amount working in the swap: <b>"+fmtQty(amt-fee)+" "+from+"</b> for "+toA+". The network fee is paid in BTC at broadcast time, at the live rate.";
+});
+
+/* ---------- init ---------- */
+(async()=>{ renderSecurity(); renderChip(); route(); if(readVault()||migrationStore) ensureUnlocked(); })();
+</script>
+
+<script>
+(function(){
+  var deferredPrompt=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('.ops-install-btn'):null;
+    if(!b)return;
+    if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;});}
+    else{var h=document.querySelector('.ops-install-hint');if(h)h.hidden=false;}
+  });
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  var card=document.querySelector(ios?'.ops-install-card[data-platform="ios"]':'.ops-install-card[data-platform="android"]');
+  if(card)card.classList.add('ops-install-current');
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
+    var n=document.querySelector('.ops-install-note');
+    if(n)n.textContent='You are running the installed app right now — it is already on your home screen.';
+  }
+})();
+</script>
+<footer class="seo-about" style="padding:16px 20px;font-size:14px;line-height:1.55;opacity:.85"><p>FinSwap Wallet is the self-custody wallet of FinSwap, built on the open-source FreeWallet base: create or restore a wallet on your own device, keep multiple wallets like cards in a mobile wallet, and move Bitcoin and Counterparty assets with your own keys.</p><p>Created by OPS' Broker — Omni-Present Solutions, Inc., Fort Valley, Georgia.</p></footer>
+<!-- ===== Goddess — on-device assistant seat (planted by Omni-Present Solutions) ===== -->
+<style>
+#gds-head{position:fixed;left:12px;bottom:12px;width:48px;height:48px;border-radius:50%;border:2px solid #c9a227;background:#0a1730;z-index:2147483000;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#gds-head svg{display:block}
+#gds-pop{position:fixed;left:12px;bottom:68px;max-width:250px;background:#0a1730;color:#e8ecf4;border:1.5px solid #c9a227;border-radius:12px;padding:10px 12px;z-index:2147483001;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none}
+#gds-pop p{margin:0 0 8px}
+#gds-pop button{background:#1d2c4d;color:#e8ecf4;border:1px solid #33477a;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;margin-right:6px}
+#gds-pop button.gold{background:#c9a227;color:#0a1730;border-color:#c9a227;font-weight:700}
+#gds-page{position:fixed;inset:0;background:#0a1730;color:#e8ecf4;z-index:2147483002;display:none;overflow:auto;font:15px/1.5 system-ui,sans-serif}
+#gds-page .gwrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+#gds-page h2{color:#f3d27a;margin:0 0 4px;font-size:22px}
+#gds-page h3{color:#f3d27a;margin:20px 0 6px;font-size:16px}
+#gds-page .muted{color:#aeb9cf;font-size:13px}
+#gds-page .card{border:1px solid #2a3a5f;border-radius:12px;padding:12px 14px;margin:12px 0;background:#0e1e3d}
+#gds-page .gmsg{margin:0 0 10px}
+#gds-page .gmsg b{color:#f3d27a}
+#gds-log{max-height:320px;overflow:auto}
+#gds-page input[type=text],#gds-page textarea{width:100%;box-sizing:border-box;background:#0a1730;color:#e8ecf4;border:1px solid #33477a;border-radius:8px;padding:9px 10px;font:inherit}
+#gds-page .row{display:flex;gap:8px;margin-top:8px}
+#gds-page .row input{flex:1}
+#gds-page button{background:#1d2c4d;color:#e8ecf4;border:1px solid #33477a;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+#gds-page button.gold{background:#c9a227;color:#0a1730;border-color:#c9a227;font-weight:700}
+#gds-page .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#gds-page .chips button{font-size:12.5px;padding:5px 11px}
+#gds-page ul{margin:6px 0;padding-left:18px}
+#gds-back{margin-bottom:10px}
+</style>
+<button id="gds-head" aria-label="Ask Goddess for help" title="Goddess — your on-device assistant">
+<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#0a1730" stroke="#c9a227" stroke-width="2"/><path d="M13.5 7.5l2.2 3.2L20 6.4l4.3 4.3 2.2-3.2-1.2 5.5H14.7z" fill="#c9a227"/><circle cx="20" cy="18" r="5.6" fill="#f3d27a"/><path d="M8.5 33.5c2.2-6.8 6.2-9.8 11.5-9.8s9.3 3 11.5 9.8" fill="#f3d27a"/></svg>
+</button>
+<div id="gds-pop" role="dialog" aria-label="Goddess offers help">
+<p>Do you need any help from Goddess?</p>
+<button class="gold" id="gds-pop-yes">Yes, please</button><button id="gds-pop-no">Not now</button>
+</div>
+<div id="gds-page" role="dialog" aria-label="Goddess assistant">
+<div class="gwrap">
+<button id="gds-back">&larr; Back to FinSwap Wallet</button>
+<h2>Goddess — your on-device assistant</h2>
+<p class="muted">Goddess lives right here in FinSwap Wallet, on your device. She is a local assistant — she is not connected to a live server, and nothing you ask her leaves this device. She helps you find things and understand this app, and she can help you word a message — but she never sends anything, never moves money, and never approves anything. Questions she can't answer from this app's public pages go on a list for the team.</p>
+<div class="card"><h3 style="margin-top:0">Who she is — her character</h3>
+<p class="gmsg"><b>Brain:</b> she answers from this app's public pages and what she remembers on this device. <b>Heart:</b> she is on your side and watches for what you might need. <b>Courage:</b> she tells the truth straight, even when the answer is "that isn't public." <b>Obedience:</b> she does what you ask inside her lane — finding, explaining, and helping you word things. <b>God Mode — truth both ways:</b> she never states as fact anything her information doesn't support; when she doesn't know, she says exactly that, and she checks anything you draft to send against what this app actually says before you send it.</p></div>
+<h3>Ask Goddess</h3>
+<div class="card">
+<div id="gds-log"><p class="gmsg"><b>Goddess:</b> Hello — I'm Goddess, your on-device assistant in FinSwap Wallet. Ask me how something in this app works, or tap one of these:</p></div>
+<div class="chips" id="gds-chips"></div>
+<div class="row"><input type="text" id="gds-q" placeholder="Ask Goddess…" aria-label="Ask Goddess"><button class="gold" id="gds-send">Ask</button></div>
+<p class="muted">Tip: say "remember …" and she'll keep it in her memory on this device.</p>
+</div>
+<h3>Word a message — she drafts, you send</h3>
+<div class="card">
+<textarea id="gds-draft" rows="4" placeholder="Write a message you're thinking of sending, and Goddess will check it against what this app actually says."></textarea>
+<div class="row"><button id="gds-check">Check my draft</button><button id="gds-copy">Copy draft</button></div>
+<p class="gmsg" id="gds-verdict" style="margin-top:8px"></p>
+<p class="muted">Goddess never sends. If it checks out, copy it and send it yourself from your own app.</p>
+</div>
+<h3>Waiting for the team</h3>
+<div class="card"><p class="muted" style="margin-top:0">Questions Goddess couldn't answer from the public pages are kept here, on this device, for the team to pick up. Nothing here is sent anywhere by itself.</p>
+<ul id="gds-pile"></ul></div>
+</div>
+</div>
+<script>
+(function(){
+if(window.__GODDESS_SEAT__) return; window.__GODDESS_SEAT__ = true;
+var APP = "FinSwap Wallet", NS = "ops.finswapwallet";
+var QA = [{"q": "What is FinSwap Wallet?", "keys": ["what is wallet finswap wallet"], "a": "FinSwap Wallet is a self-custody wallet for Bitcoin and Counterparty assets. Self-custody means your keys are created and kept on your own device \u2014 nobody else holds them, and balances are read from the public Bitcoin and Counterparty networks."}, {"q": "How do I create a wallet?", "keys": ["create new wallet set up account"], "a": "Tap 'Create a wallet' \u2014 it's made right here on your device in about a minute. You'll get a 12-word recovery phrase: write it on paper and keep it somewhere safe. You can also hold more than one wallet and switch between them."}, {"q": "How do I keep my recovery phrase safe?", "keys": ["recovery phrase seed words safe backup lost"], "a": "Write the 12 words on paper and store the paper somewhere safe and private. That phrase is the only way back into the wallet if this device is lost \u2014 never type it into any website, never share it, and never let anyone see it. The wallet itself stores the phrase encrypted behind your wallet password on this device."}, {"q": "How do I recover a wallet?", "keys": ["recover restore existing wallet phrase"], "a": "Tap 'Recover a wallet' and enter the 12-word recovery phrase from the wallet you already have. Recovery happens on this device \u2014 your keys never leave it."}, {"q": "What is the gold in my wallet?", "keys": ["gold alpine gold-backed assets counterparty"], "a": "Gold in FinSwap Wallet is held as gold-backed Counterparty assets, alongside Bitcoin. The Assets page shows each asset, its balance, and its value."}, {"q": "Who made this app?", "keys": ["who made built created company omni-present solutions ops"], "a": "This app is by Omni-Present Solutions, Inc., headquartered in Fort Valley, Georgia."}, {"q": "What other apps are in the family?", "keys": ["other apps family sister apps excalibur finswap hiiyah dominion rides sleep mall"], "a": "The Omni-Present Solutions family: Excalibur Line (hover-rail travel and cargo), FinSwap and FinSwap Wallet (finance), HIIYAH (calling), Dominion Network (TV, radio and media), PMI God's Eye, Omni Rides, Sleep Over (stays), and Clear Magic Mall \u2014 plus the Excalibur Line game. Each app has a Connections link that points to the others."}];
+var SAFE = [];
+var MEM_KEY = NS + '.goddess.memory', PILE_KEY = NS + '.goddess.pile';
+function ls(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
+function ss(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function pile(){ return ls(PILE_KEY, []); }
+function addPile(text){ var p = pile(); p.unshift({ text: text, t: new Date().toISOString() }); ss(PILE_KEY, p.slice(0, 50)); renderPile(); }
+function renderPile(){ var ul = document.getElementById('gds-pile'); if(!ul) return; var p = pile();
+  ul.innerHTML = p.length ? p.map(function(x){ return '<li>' + esc(x.text) + '</li>'; }).join('') : '<li class="muted">Nothing waiting right now.</li>'; }
+function esc(s){ return (s || '').replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+function memory(){ return ls(MEM_KEY, []); }
+var PRIVATE_RE = /(split|percentage|percent|commission|what (fee|cut|share)|how much (do you|does (ops|omni|the platform|the app)|you guys) (keep|take|make|charge)|fee (is|are|structure)|revenue share|ops'?s? share|platform (fee|cut|share)|earnings (split|breakdown))/i;
+function isPrivate(q){ return PRIVATE_RE.test(q); }
+var STOP = {what:1,is:1,the:1,a:1,an:1,of:1,for:1,to:1,do:1,does:1,did:1,you:1,your:1,me:1,my:1,we:1,our:1,it:1,in:1,on:1,and:1,or:1,are:1,can:1,i:1,how:1,when:1,who:1,this:1,that:1,with:1,from:1};
+function toks(s){ return (s || '').toLowerCase().replace(/[^a-z0-9% ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2 && !STOP[w]; }); }
+function answer(q){
+  var raw = q || ''; q = raw.toLowerCase();
+  if(isPrivate(raw)){
+    addPile(raw);
+    return 'That part isn\'t public — those numbers live in the sign-up agreement and each member\'s own back office, not on the public pages I read from. I\'ve put your question on the list for the team, and they can walk you through it from your agreement.';
+  }
+  var rm = raw.match(/^\s*remember\s+(.+)/i);
+  if(rm){ var m = memory(); m.push({ text: rm[1].trim(), t: new Date().toISOString() }); ss(MEM_KEY, m.slice(-100)); return 'Remembered — it\'s in my memory on this device: "' + rm[1].trim() + '"'; }
+  var qt = toks(raw), best = null, bs = 0;
+  QA.forEach(function(e){ var et = {}; e.keys.forEach(function(k){ toks(k).forEach(function(w){ et[w] = 1; }); }); var s = 0; qt.forEach(function(w){ if(et[w]) s++; }); var qs = 0; toks(e.q).forEach(function(w){ if(qt.indexOf(w) !== -1) qs++; }); s += 2 * qs; if(s > bs){ bs = s; best = e; } });
+  if(best && bs >= (qt.length <= 3 ? 2 : 3)) return best.a;
+  var mem = memory(), mb = null, ms = 0;
+  mem.forEach(function(en){ var et = {}; toks(en.text).forEach(function(w){ et[w] = 1; }); var s = 0; qt.forEach(function(w){ if(et[w]) s++; }); if(s > ms){ ms = s; mb = en; } });
+  if(mb && ms >= 2) return 'From my memory on this device: ' + mb.text;
+  addPile(raw);
+  return 'I don\'t have that in ' + APP + '\'s public pages, so I won\'t guess at it. I\'ve put your question on the list for the team — and if it\'s about finding something in the app, tell me what you\'re looking at and I\'ll point you to the right page.';
+}
+function claimCheck(text){
+  var t = text || '', flags = [];
+  var pcts = t.match(/\d+(?:\.\d+)?\s?%/g) || [];
+  pcts.forEach(function(p){ var n = p.replace(/\s/g, ''); if(SAFE.indexOf(n) === -1) flags.push('"' + p + '" isn\'t a number ' + APP + ' states on its public pages'); });
+  if(/\$\s?\d/.test(t) && !SAFE.some(function(s){ return t.replace(/\s/g, '').indexOf(s) !== -1; })) flags.push('a dollar figure that ' + APP + ' doesn\'t state publicly in my pages');
+  if(/(fee|split|commission|we keep|ops keeps|platform takes)/i.test(t) && pcts.length) flags.push('money-split or fee claims belong in the agreement, not in a message from the public pages');
+  if(flags.length) return { ok: false, text: 'Hold on — the truth gate flags this: ' + flags.join('; ') + '. I can\'t clear that to send as written.' };
+  return { ok: true, text: 'That checks out against what ' + APP + ' says publicly. Copy it and send it yourself whenever you\'re ready — I never send for you.' };
+}
+/* --- panel --- */
+var page = document.getElementById('gds-page'), log = document.getElementById('gds-log');
+function say(who, text){ var p = document.createElement('p'); p.className = 'gmsg'; p.innerHTML = '<b>' + esc(who) + ':</b> ' + esc(text); log.appendChild(p); log.scrollTop = log.scrollHeight; }
+function openPage(){ page.style.display = 'block'; hidePop(); renderPile(); }
+function closePage(){ page.style.display = 'none'; poke(); }
+document.getElementById('gds-head').addEventListener('click', openPage);
+document.getElementById('gds-back').addEventListener('click', closePage);
+var chips = document.getElementById('gds-chips');
+QA.slice(0, 4).forEach(function(e){ var b = document.createElement('button'); b.textContent = e.q; b.addEventListener('click', function(){ say('You', e.q); say('Goddess', answer(e.q)); }); chips.appendChild(b); });
+function ask(){ var inp = document.getElementById('gds-q'); var v = inp.value.trim(); if(!v) return; inp.value = ''; say('You', v); say('Goddess', answer(v)); }
+document.getElementById('gds-send').addEventListener('click', ask);
+document.getElementById('gds-q').addEventListener('keydown', function(e){ if(e.key === 'Enter') ask(); });
+document.getElementById('gds-check').addEventListener('click', function(){ var d = document.getElementById('gds-draft').value; var v = document.getElementById('gds-verdict'); if(!d.trim()){ v.textContent = 'Write a draft first and I\'ll check it.'; return; } var r = claimCheck(d); v.innerHTML = '<b>Goddess:</b> ' + esc(r.text); });
+document.getElementById('gds-copy').addEventListener('click', function(){ var d = document.getElementById('gds-draft'); d.select(); try{ navigator.clipboard.writeText(d.value); }catch(e){ try{ document.execCommand('copy'); }catch(e2){} } document.getElementById('gds-verdict').innerHTML = '<b>Goddess:</b> Copied. Send it yourself from your own app — I never send.'; });
+/* --- idle floating head pop-up --- */
+var IDLE_MS = 45000, COOLDOWN_MS = 10 * 60 * 1000;
+var lastAct = Date.now(), cooldownUntil = 0, popShownThisStretch = false, popVisible = false;
+var pop = document.getElementById('gds-pop');
+function showPop(){ if(popVisible || page.style.display === 'block') return; pop.style.display = 'block'; popVisible = true; popShownThisStretch = true; }
+function hidePop(){ pop.style.display = 'none'; popVisible = false; }
+function poke(){ lastAct = Date.now(); if(popVisible){ hidePop(); cooldownUntil = Date.now() + COOLDOWN_MS; } popShownThisStretch = false; }
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function(ev){ window.addEventListener(ev, function(e){ if(e.target && (e.target.id === 'gds-pop' || e.target.closest && e.target.closest('#gds-pop'))) return; poke(); }, { passive: true }); });
+window.addEventListener('scroll', function(){ poke(); }, { passive: true });
+document.getElementById('gds-pop-yes').addEventListener('click', function(){ openPage(); });
+document.getElementById('gds-pop-no').addEventListener('click', function(){ hidePop(); cooldownUntil = Date.now() + COOLDOWN_MS; lastAct = Date.now(); });
+setInterval(function(){ if(!popVisible && !popShownThisStretch && Date.now() - lastAct >= IDLE_MS && Date.now() >= cooldownUntil && page.style.display !== 'block') showPop(); }, 3000);
+window.GODDESS_SEAT = { answer: answer, claimCheck: claimCheck, open: openPage, pile: pile,
+  _testIdle: function(){ lastAct = 0; popShownThisStretch = false; if(Date.now() >= cooldownUntil && page.style.display !== 'block') showPop(); return popVisible; },
+  _popVisible: function(){ return popVisible; }, _poke: poke };
+renderPile();
+})();
+</script>
+<!-- ===== /Goddess seat ===== -->
+
+</body>
+</html>

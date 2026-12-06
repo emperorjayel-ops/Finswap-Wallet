@@ -1,0 +1,24 @@
+{
+  "name": "FinSwap Wallet",
+  "short_name": "FinSwap Wallet",
+  "description": "FinSwap Wallet \u2014 the self-custody wallet of FinSwap: Bitcoin and Counterparty assets, keys on your device. Created by OPS' Broker.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1526",
+  "theme_color": "#0c1526",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
