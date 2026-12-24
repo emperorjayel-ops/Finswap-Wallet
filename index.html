@@ -133,10 +133,58 @@ footer{border-top:1px solid var(--line);margin-top:10px}
 <meta name="twitter:description" content="FinSwap Wallet is a self-custody Bitcoin wallet: hold, send and receive Bitcoin, XCP (Bitcoin credits), WEALTHTICKET, PERFECTCERTS and other Counterparty assets, plus gold-backed assets. Your keys and recovery phrase stay on your device — FinSwap cannot recover them." />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "FinSwap Wallet", "description": "FinSwap Wallet is a self-custody Bitcoin wallet: hold, send and receive Bitcoin, XCP (Bitcoin credits), WEALTHTICKET, PERFECTCERTS and other Counterparty assets, plus gold-backed assets. Your keys and recovery phrase stay on your device \u2014 FinSwap cannot recover them.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Omni-Present Solutions, Inc."}}</script>
 </head>
-<body>
+<body data-page="home">
+<style>
+.gatewrap{position:fixed;inset:0;z-index:300;background:var(--bg);overflow:auto;display:grid;place-items:start center;padding:22px 14px}
+.gatecard{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--gold-bright);border-radius:18px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:24px;margin:auto 0}
+.gatecard h2{margin:10px 0 4px;font-size:22px}
+.gatecard .hint{color:var(--muted);font-size:14px;margin:0 0 6px}
+.gate-brand{display:flex;align-items:center;gap:11px}
+.gate-brand img{width:40px;height:40px;border-radius:10px}
+.gate-brand b{font-size:19px;letter-spacing:.02em}
+.gate-brand span{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.gate-tabs{display:flex;gap:8px;margin:14px 0 4px}
+.gate-tabs button{flex:1;padding:11px;border-radius:11px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;font:inherit}
+.gate-tabs button.on{background:var(--navy);color:#f4f1e6;border-color:var(--navy)}
+.pagenav .gate-signout{flex:1;text-align:center;padding:12px 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;font-size:14.5px;white-space:nowrap;cursor:pointer;font-family:inherit}
+</style>
+<div id="gateScreen" class="gatewrap" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gatecard">
+    <div class="gate-brand"><img src="assets/wallet-mark.png" alt="FinSwap Wallet mark"><span class="bt"><b>FinSwap Wallet</b><span>Self-custody · Bitcoin &amp; Counterparty</span></span></div>
+    <h2 id="gateTitle">Sign in to FinSwap Wallet</h2>
+    <p class="hint">A free account is required to open FinSwap Wallet. Create your free account or sign in below. Your account is stored only on this device — FinSwap Wallet stays Bitcoin-only, and your wallet keys and recovery phrase never leave this device.</p>
+    <div class="gate-tabs" role="tablist" aria-label="Sign up or sign in">
+      <button type="button" id="gateTabUp" class="on">Sign Up</button>
+      <button type="button" id="gateTabIn">Sign In</button>
+    </div>
+    <form id="gateUpForm">
+      <label class="f" for="gateName">Full name</label>
+      <input type="text" id="gateName" autocomplete="name" placeholder="Your name">
+      <label class="f" for="gateEmail">Email</label>
+      <input type="text" id="gateEmail" autocomplete="email" placeholder="you@example.com">
+      <label class="f" for="gatePw">Password</label>
+      <input type="password" id="gatePw" autocomplete="new-password" placeholder="Choose a password">
+      <label class="f" for="gatePlan">Plan</label>
+      <select id="gatePlan">
+        <option value="Free Member">Free Member — free account</option>
+        <option value="App Access">App Access Plan — $1.99</option>
+      </select>
+      <p><button class="btn btn-gold" type="submit" style="width:100%">Create free account</button></p>
+    </form>
+    <form id="gateInForm" class="hidden">
+      <label class="f" for="gateInEmail">Email</label>
+      <input type="text" id="gateInEmail" autocomplete="email" placeholder="you@example.com">
+      <label class="f" for="gateInPw">Password</label>
+      <input type="password" id="gateInPw" autocomplete="current-password" placeholder="Your password">
+      <p><button class="btn btn-gold" type="submit" style="width:100%">Sign in</button></p>
+    </form>
+    <div id="gateMsg"></div>
+    <p class="hint">Your account lives in this browser's local storage on this device only — nothing is sent anywhere. <a href="privacy.html">Privacy</a></p>
+  </div>
+</div>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#/home" aria-label="FinSwap Wallet home">
+    <a class="brand" href="index.html" aria-label="FinSwap Wallet home">
       <img src="assets/wallet-mark.png" alt="FinSwap Wallet mark — gold Bitcoin coin, 24K gold bar and dollar in circular exchange">
       <span class="bt"><b>FinSwap Wallet</b><span>Self-custody · Bitcoin &amp; Counterparty</span></span>
     </a>
@@ -145,28 +193,52 @@ footer{border-top:1px solid var(--line);margin-top:10px}
   </div>
   <nav class="pagenav" aria-label="Wallet pages">
     <div class="pagenav-in">
-      <a href="#/home" data-nav="home">Balances</a>
-      <a href="#/send" data-nav="send">Send</a>
-      <a href="#/receive" data-nav="receive">Receive</a>
-      <a href="#/swap" data-nav="swap">Swap</a>
-      <a href="#/accounts" data-nav="accounts">Accounts</a>
-      <a href="#/status" data-nav="status">Status</a><a href="#/install" data-nav="install">Install</a>
+      <a href="index.html" data-nav="home">Balances</a>
+      <a href="send.html" data-nav="send">Send</a>
+      <a href="receive.html" data-nav="receive">Receive</a>
+      <a href="swap.html" data-nav="swap">Swap</a>
+      <a href="accounts.html" data-nav="accounts">Accounts</a>
+      <a href="create.html" data-nav="create">Create</a>
+      <a href="recover.html" data-nav="recover">Recover</a>
+      <a href="backup.html" data-nav="backup">Backup</a>
+      <a href="status.html" data-nav="status">Status</a>
+      <a href="terms.html" data-nav="terms">Terms</a>
+      <a href="install.html" data-nav="install">Install</a>
+      <a href="connections.html" data-nav="connections">Connections</a>
+      <button type="button" id="gateSignOut" class="gate-signout">Sign Out</button>
     </div>
   </nav>
 </header>
 
 <main>
-<!-- ============ HOME / BALANCES ============ -->
-<section class="page" id="page-home">
+<section class="page on" id="page-home">
   <div class="acct-card">
     <div class="lab">Total balance · <span id="homeAcctName">No wallet yet</span></div>
     <div class="total" id="homeTotal">—</div>
     <div class="sub" id="homeSub">Create a wallet on this device, or recover one you already have. Your keys never leave this device.</div>
     <div class="addr" id="homeAddrs"></div>
     <div class="quickrow">
-      <a class="btn btn-gold" href="#/send">Send</a>
-      <a class="btn btn-gold" href="#/receive">Receive</a>
-      <a class="btn" style="background:rgba(255,255,255,.12);color:#f4f1e6" href="#/accounts">Accounts</a>
+      <a class="btn btn-gold" href="send.html">Send</a>
+      <a class="btn btn-gold" href="receive.html">Receive</a>
+      <a class="btn" style="background:rgba(255,255,255,.12);color:#f4f1e6" href="accounts.html">Accounts</a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Wallet pages</h2>
+    <p class="hint">Every part of FinSwap Wallet has its own page — pick where you want to go:</p>
+    <div class="quickrow">
+      <a class="btn btn-gold" href="send.html">Send</a>
+      <a class="btn btn-gold" href="receive.html">Receive</a>
+      <a class="btn btn-dark" href="swap.html">Swap</a>
+      <a class="btn btn-dark" href="accounts.html">Accounts</a>
+      <a class="btn btn-line" href="create.html">Create a wallet</a>
+      <a class="btn btn-line" href="recover.html">Recover a wallet</a>
+      <a class="btn btn-line" href="backup.html">Back up</a>
+      <a class="btn btn-line" href="status.html">Status</a>
+      <a class="btn btn-line" href="terms.html">Wallet Terms</a>
+      <a class="btn btn-line" href="install.html">Install</a>
+      <a class="btn btn-line" href="connections.html">Connections</a>
     </div>
   </div>
   <div class="panel">
@@ -183,256 +255,22 @@ footer{border-top:1px solid var(--line);margin-top:10px}
     <h2>New to wallets?</h2>
     <p class="hint">A wallet is created right here on your device in about a minute. You get a 12-word recovery phrase — write it on paper and keep it somewhere safe. That phrase is the only way back into the wallet if this device is lost.</p>
     <div class="quickrow">
-      <a class="btn btn-gold" href="#/create">Create a wallet</a>
-      <a class="btn btn-ghost" href="#/recover">Recover a wallet</a>
+      <a class="btn btn-gold" href="create.html">Create a wallet</a>
+      <a class="btn btn-ghost" href="recover.html">Recover a wallet</a>
     </div>
-  </div>
-</section>
-
-<!-- ============ SEND ============ -->
-<section class="page" id="page-send">
-  <div class="panel">
-    <h2>Send</h2>
-    <p class="hint">Payments are signed on this device by the active account and broadcast to the Bitcoin network. FinSwap never sees or holds your keys.</p>
-    <div id="sendNoWallet" class="warn hidden">There is no wallet on this device yet. <a href="#/create">Create one</a> or <a href="#/recover">recover one</a> first.</div>
-    <form id="sendForm">
-      <label class="f" for="sendAsset">Asset</label>
-      <select id="sendAsset"></select>
-      <label class="f" for="sendTo">Recipient address</label>
-      <input type="text" id="sendTo" class="mono" placeholder="bc1… or 1… address" autocomplete="off" spellcheck="false">
-      <label class="f" for="sendAmt">Amount</label>
-      <input type="number" id="sendAmt" min="0" step="any" placeholder="0.00000000">
-      <label class="f" for="sendPw">Wallet password — required to sign &amp; send</label>
-      <input type="password" id="sendPw" autocomplete="current-password" placeholder="Your wallet password">
-      <div class="note" id="sendFeeInfo">Network fee: read live from the network when the payment is prepared. FinSwap adds no fee to a straight send.</div>
-      <p><button class="btn btn-gold" type="submit" id="sendBtn">Review &amp; send</button></p>
-    </form>
-    <div id="sendResult"></div>
-  </div>
-</section>
-
-<!-- ============ RECEIVE ============ -->
-<section class="page" id="page-receive">
-  <div class="panel">
-    <h2>Receive</h2>
-    <p class="hint">Share this address or QR code to receive Bitcoin and Counterparty assets into the active account.</p>
-    <div class="seg" role="tablist" aria-label="Address type">
-      <button type="button" id="segBtc" class="on">Bitcoin (SegWit)</button>
-      <button type="button" id="segXcp">Counterparty (Legacy)</button>
-    </div>
-    <p class="hint" id="recvKind">For Bitcoin payments. Counterparty assets (XCP, WEALTHTICKET, PERFECTCERTS, gold-backed assets) also arrive here — every Bitcoin address can hold them.</p>
-    <div class="qr-wrap"><canvas id="qrCanvas" width="290" height="290" aria-label="QR code of the receive address"></canvas></div>
-    <div class="ok mono" id="recvAddr" style="text-align:center">—</div>
-    <div class="quickrow" style="justify-content:center">
-      <button class="btn btn-dark btn-sm" id="copyAddr" type="button">Copy address</button>
-      <a class="btn btn-line btn-sm" id="recvPayLink" href="#/receive">Open in a wallet app</a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SWAP ============ -->
-<section class="page" id="page-swap">
-  <div class="panel">
-    <h2>Swap</h2>
-    <p class="hint">Exchange one asset for another on the Counterparty decentralized exchange, which runs on the Bitcoin blockchain.</p>
-    <div class="kv"><span class="k">Network</span><span class="v">Bitcoin · Counterparty</span></div>
-    <form id="swapForm">
-      <label class="f" for="swapFrom">You give</label>
-      <select id="swapFrom"></select>
-      <label class="f" for="swapAmt">Amount</label>
-      <input type="number" id="swapAmt" min="0" step="any" placeholder="0.00">
-      <label class="f" for="swapTo">You receive</label>
-      <select id="swapTo"></select>
-      <div class="note" id="swapQuote">Enter an amount to see the fee math for this swap, shown here in this flow before anything is placed.</div>
-      <p><button class="btn btn-gold" type="submit">Calculate fee</button></p>
-    </form>
-    <div class="warn"><b>Honest status:</b> the fee math on this page is exact. Placing a live swap order from this first build has not yet been verified end-to-end with a funded account, so the order button is not offered yet — swaps are placed in the FinSwap app until this page is verified live. Nothing here is simulated or presented as a completed trade.</div>
-  </div>
-</section>
-
-<!-- ============ ACCOUNTS ============ -->
-<section class="page" id="page-accounts">
-  <div class="panel">
-    <h2>Accounts</h2>
-    <p class="hint">Hold more than one wallet on this device — different wallets, or several of the same kind — the way a phone wallet holds more than one card. Tap an account to make it active. The default account is the one the wallet opens on.</p>
-    <div id="walletList"></div>
-    <div class="quickrow">
-      <a class="btn btn-gold" href="#/create">Add — create new</a>
-      <a class="btn btn-ghost" href="#/recover">Add — recover existing</a>
-    </div>
-  </div>
-  <div class="panel">
-    <h2>Back up the active account</h2>
-    <p class="hint">The recovery phrase restores the account on any device. Anyone who has the phrase controls the funds — keep it on paper, offline.</p>
-    <a class="btn btn-dark" href="#/backup">View recovery phrase</a>
-  </div>
-  <div class="panel">
-    <h2>Wallet security</h2>
-    <p class="hint" id="securityStatus"></p>
-    <p><button class="btn btn-dark btn-sm" id="lockNowBtn2" type="button">Lock wallet now</button></p>
-    <h3 style="margin:18px 0 4px">Change wallet password</h3>
-    <label class="f" for="curPw">Current password</label>
-    <input type="password" id="curPw" autocomplete="current-password">
-    <label class="f" for="newPw">New password (at least 8 characters)</label>
-    <input type="password" id="newPw" autocomplete="new-password">
-    <label class="f" for="newPw2">New password again</label>
-    <input type="password" id="newPw2" autocomplete="new-password">
-    <p><button class="btn btn-line btn-sm" id="changePwBtn" type="button">Change password</button></p>
-    <div id="changePwMsg"></div>
-  </div>
-</section>
-
-<!-- ============ CREATE ============ -->
-<section class="page" id="page-create">
-  <div class="panel">
-    <h2>Create a wallet</h2>
-    <p class="hint">The wallet is generated on this device from an open-source design in the FreeWallet / Counterparty tradition, on the Bitcoin blockchain. Nothing is sent anywhere.</p>
-    <p class="hint">First use starts with the <a href="#/terms">Wallet Terms Agreement</a> — wallet creation opens after you accept it on this device.</p>
-    <p class="hint">The wallet is saved on this device locked with your wallet password — the phrase is stored encrypted, never in plain text. If you have not set a wallet password yet, you set it before the wallet is saved.</p>
-    <label class="f" for="createLabel">Account label</label>
-    <input type="text" id="createLabel" placeholder="e.g. Main wallet">
-    <div class="warn"><b>Before you continue:</b> the next screen shows a 12-word recovery phrase. Write it down on paper, in order, and store it somewhere safe and offline. Never type it into a website, never photograph it, never share it. If the phrase is lost, the funds cannot be recovered — by anyone, including FinSwap.</div>
-    <p><button class="btn btn-gold" id="genWallet" type="button">Generate my wallet</button></p>
-    <div id="createOut" class="hidden">
-      <label class="f">Your 12-word recovery phrase — write it on paper now</label>
-      <div class="phrase-box" id="newPhrase"></div>
-      <label class="f" for="confirmWord">Type word number <span id="confirmNum">3</span> of the phrase to confirm the backup</label>
-      <input type="text" id="confirmWord" autocomplete="off" spellcheck="false">
-      <p><button class="btn btn-gold" id="finishCreate" type="button">I wrote it down — open my wallet</button></p>
-      <div id="createMsg"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ RECOVER ============ -->
-<section class="page" id="page-recover">
-  <div class="panel">
-    <h2>Recover a wallet</h2>
-    <p class="hint">Enter the 12-word recovery phrase of a wallet created here or in another Counterparty / Bitcoin wallet that uses the standard BIP39 phrase. The wallet is rebuilt on this device only.</p>
-    <p class="hint">First use starts with the <a href="#/terms">Wallet Terms Agreement</a> — wallet recovery opens after you accept it on this device.</p>
-    <p class="hint">The recovered wallet is saved on this device locked with your wallet password — the phrase is stored encrypted, never in plain text. If you have not set a wallet password yet, you set it before the wallet is saved.</p>
-    <label class="f" for="recoverLabel">Account label</label>
-    <input type="text" id="recoverLabel" placeholder="e.g. Recovered wallet">
-    <label class="f" for="recoverPhrase">Recovery phrase (12 words)</label>
-    <textarea id="recoverPhrase" rows="3" autocomplete="off" spellcheck="false" placeholder="word word word …"></textarea>
-    <div class="warn"><b>Only ever enter a recovery phrase inside this app on your own device.</b> FinSwap will never ask for it anywhere else — not by email, not by phone, not on a website.</div>
-    <p><button class="btn btn-gold" id="doRecover" type="button">Recover wallet</button></p>
-    <div id="recoverMsg"></div>
-  </div>
-</section>
-
-<!-- ============ BACKUP ============ -->
-<section class="page" id="page-backup">
-  <div class="panel">
-    <h2>Recovery phrase — active account</h2>
-    <div class="warn"><b>Private.</b> Make sure no one is looking at this screen and no camera can see it. This phrase controls the funds in the active account.</div>
-    <div id="backupGate">
-      <label class="f" for="backupPw">Wallet password — required to show the phrase</label>
-      <input type="password" id="backupPw" autocomplete="current-password" placeholder="Your wallet password">
-      <p><button class="btn btn-dark" id="backupShow" type="button">Show recovery phrase</button></p>
-      <div id="backupMsg"></div>
-    </div>
-    <div class="phrase-box hidden" id="backupPhrase">—</div>
-    <p class="hint">Stored only on this device, encrypted under your wallet password. FinSwap does not have a copy and cannot restore it for you.</p>
-    <a class="btn btn-line" href="#/accounts">Back to accounts</a>
-  </div>
-</section>
-
-<!-- ============ STATUS ============ -->
-<section class="page" id="page-status">
-  <div class="panel">
-    <h2>What is live, in plain terms</h2>
-    <div class="kv"><span class="k">Wallet creation &amp; recovery on this device</span><span class="v status-live">Live</span></div>
-    <div class="kv"><span class="k">Receive addresses &amp; QR codes</span><span class="v status-live">Live</span></div>
-    <div class="kv"><span class="k">Balances read from the Bitcoin &amp; Counterparty networks</span><span class="v status-live">Live</span></div>
-    <div class="kv"><span class="k">Bitcoin send — signed on device, broadcast to the network</span><span class="v status-check">Built — not yet verified with a funded live payment</span></div>
-    <div class="kv"><span class="k">Counterparty asset send (XCP, WEALTHTICKET, PERFECTCERTS, gold-backed)</span><span class="v status-check">Built — compose is attempted live; broadcast not yet verified</span></div>
-    <div class="kv"><span class="k">Swap order placement from this app</span><span class="v status-check">Built — order placement not yet verified live</span></div>
-    <div class="kv"><span class="k">Keys &amp; recovery phrases</span><span class="v status-live">On this device only — never transmitted</span></div>
-    <div class="kv"><span class="k">Recovery phrase storage</span><span class="v status-live">Encrypted on this device (AES-GCM) behind your wallet password — never in plain text</span></div>
-    <p class="hint">This page is updated as each flow is verified with a real transaction. A flow is only called live here after that verification.</p>
-  </div>
-  <div class="panel">
-    <h2>Explorers</h2>
-    <p class="hint">Check any address or transaction on the public record:</p>
-    <p><a href="https://mempool.space" target="_blank" rel="noopener">Bitcoin Explorer · mempool.space ↗</a><br>
-    <a href="https://xcp.io" target="_blank" rel="noopener">Counterparty / XCP · xcp.io ↗</a><br>
-    <a href="https://blockstream.info" target="_blank" rel="noopener">Bitcoin Explorer · Blockstream ↗</a></p>
-  </div>
-</section>
-
-<!-- ============ WALLET TERMS AGREEMENT ============ -->
-<section class="page" id="page-terms">
-  <div class="panel">
-    <h2>FinSwap Wallet Terms Agreement</h2>
-    <p class="hint">This is the agreement you accept on first use, before a wallet can be created or recovered in this app. FinSwap Wallet's money terms are stated here — they do not appear on this app's public-facing or status pages.</p>
-    <div class="kv"><span class="k">Self-custody</span><span class="v">You hold your own keys and your own recovery phrase. The wallet, its keys, and its phrase are created and stored only on this device. Omni-Present Solutions, Inc. (OPS) and FinSwap never receive, hold, or transmit them.</span></div>
-    <div class="kv"><span class="k">A lost phrase cannot be recovered</span><span class="v">If you lose your recovery phrase, OPS cannot recover it for you and cannot restore your wallet. Without the phrase, the funds in the wallet cannot be reached — by anyone. Write the phrase on paper and keep it somewhere safe and offline.</span></div>
-    <div class="kv"><span class="k">Password lock</span><span class="v">Your recovery phrase is stored on this device encrypted (AES-GCM) under a wallet password you set — never in plain text. OPS and FinSwap do not know your password and cannot recover or reset it. If you lose BOTH your password and your paper recovery phrase, the wallet on this device cannot be opened. With the paper phrase you can always recover the wallet and set a new password.</span></div>
-    <div class="kv"><span class="k">Public addresses only</span><span class="v">Your public addresses are safe to share — they are how people send to you. Never share your recovery phrase or any private key with anyone, and never type the phrase into a website or another app.</span></div>
-    <div class="kv"><span class="k">Swap fee</span><span class="v">Where swaps apply, the FinSwap swap fee is 0.25%. It is shown in the swap flow at the moment of a swap, before anything is placed.</span></div>
-    <div class="kv"><span class="k">Straight sends</span><span class="v">FinSwap adds no fee to a straight send. The Bitcoin network fee is separate, is paid in BTC at broadcast time at the live network rate, and goes to the network — not to FinSwap.</span></div>
-    <div class="kv"><span class="k">What is verified, honestly</span><span class="v">Bitcoin and Counterparty sends in this app are built, but they have not yet been verified with a funded live transaction. Swap order placement from this app is likewise not yet verified live. The Status page states the verification state of each flow, and a flow is only called live after a real transaction verifies it.</span></div>
-    <h2 style="margin-top:22px">Accept the terms</h2>
-    <p class="hint">Acceptance is recorded on this device only, in this app's local storage, with your name and the date. It is not sent anywhere.</p>
-    <label class="f" for="termsName">Your full name</label>
-    <input type="text" id="termsName" placeholder="Your name" autocomplete="name">
-    <p><label><input type="checkbox" id="termsCheck"> I have read the FinSwap Wallet Terms Agreement above and I accept its terms.</label></p>
-    <p><button class="btn btn-gold" id="termsAcceptBtn" type="button">Accept the Wallet Terms</button></p>
-    <div id="termsStatus"></div>
-    <p class="hint">Already accepted? <a href="#/create">Create a wallet</a> or <a href="#/recover">recover one</a>.</p>
-  </div>
-</section>
-
-<!-- ============ CONNECTIONS ============ -->
-<section class="page" id="page-install">
-  <h2>Install FinSwap Wallet</h2>
-      <p>FinSwap Wallet installs straight from the web today — no store account needed. Add it to your home screen and it gets its own icon and opens full-screen, like a store app. This installs the FinSwap Wallet web app today; the Apple App Store listing comes later.</p>
-      <div class="ops-install-card" data-platform="ios">
-        <h3>iPhone &amp; iPad — use Safari</h3>
-        <ol>
-          <li>Open this page in <b>Safari</b> (this step only works in Safari).</li>
-          <li>Tap the <b>Share</b> button — the square with an arrow pointing up.</li>
-          <li>Scroll the share sheet and tap <b>“Add to Home Screen.”</b></li>
-          <li>Tap <b>Add</b> in the top-right corner.</li>
-        </ol>
-        <p>Done — the FinSwap Wallet icon now sits on your home screen. Tap it any time and FinSwap Wallet opens full-screen, just like an app from the store.</p>
-      </div>
-      <div class="ops-install-card" data-platform="android">
-        <h3>Android — use Chrome</h3>
-        <p><button type="button" class="ops-install-btn">Install FinSwap Wallet</button></p>
-        <p class="ops-install-hint" hidden>If no install prompt appears, use the Chrome menu steps below — they do the same job.</p>
-        <ol>
-          <li>Open this page in <b>Chrome</b>.</li>
-          <li>Tap the <b>⋮ menu</b> in the top-right corner.</li>
-          <li>Tap <b>“Install app”</b> (or “Add to Home screen”), then confirm <b>Install</b>.</li>
-        </ol>
-        <p>There is no store listing for this app yet — the home-screen install on this page is the way in today.</p>
-      </div>
-      <p class="ops-install-note">Honest note: this installs the FinSwap Wallet web app today. The Apple App Store listing is not live yet — when it is, this page will link to it.</p>
-</section>
-
-<section class="page" id="page-connections">
-  <div class="panel">
-    <h2>Connections</h2>
-    <p class="hint">The FinSwap family of apps, each at its own address:</p>
-    <div class="kv"><span class="k">FinSwap — exchange &amp; markets</span><span class="v"><a href="https://energysc.org" target="_blank" rel="noopener">energysc.org ↗</a></span></div>
-    <div class="kv"><span class="k">Excalibur Line</span><span class="v"><a href="https://champlainflyer.com" target="_blank" rel="noopener">champlainflyer.com ↗</a></span></div>
-    <div class="kv"><span class="k">HIIYAH</span><span class="v"><a href="https://emperorjayel-ops.github.io/hiiyah-earthnet/" target="_blank" rel="noopener">Open ↗</a></span></div>
-    <div class="kv"><span class="k">Dominion Network</span><span class="v"><a href="https://emperorjayel-ops.github.io/dominion-network/" target="_blank" rel="noopener">Open ↗</a></span></div>
-    <div class="kv"><span class="k">PMI God's Eye</span><span class="v"><a href="https://emperorjayel-ops.github.io/pmi-gods-eye/" target="_blank" rel="noopener">Open ↗</a></span></div>
   </div>
 </section>
 </main>
+
 
 <footer>
   <div class="footer-in">
     <span>© 2026 Omni-Present Solutions, Inc. All rights reserved.</span>
     <span>© 2026 Honorable Jay Ladon Dickey Senior. All Rights Reserved. No part of this app — its name, design, text, graphics, logos, or content — may be reproduced, distributed, or claimed by any other party without prior written permission. Unauthorized use may result in legal action.</span>
-    <span aria-hidden="true">·</span><a href="#/connections">Connections</a>
-    <span aria-hidden="true">·</span><a href="#/install">Install</a>
+    <span aria-hidden="true">·</span><a href="connections.html">Connections</a>
+    <span aria-hidden="true">·</span><a href="install.html">Install</a>
     <span aria-hidden="true">·</span><a href="privacy.html">Privacy</a>
-    <span aria-hidden="true">·</span><a href="#/terms">Wallet Terms</a>
+    <span aria-hidden="true">·</span><a href="terms.html">Wallet Terms</a>
     <span aria-hidden="true">·</span><span>Created by OPS' Broker</span>
   </div>
 </footer>
@@ -813,6 +651,10 @@ return { encode };
 
 </script>
 <script>
+/* Split-page guard: the shared wallet script wires every page's controls; controls that live on another page get a hidden stand-in so wiring never fails. */
+(function(){var IDS=["acctChip", "assetRows", "backupGate", "backupMsg", "backupPhrase", "backupPw", "backupShow", "balMsg", "changePwBtn", "changePwMsg", "confirmNum", "confirmWord", "copyAddr", "createLabel", "createMsg", "createOut", "curPw", "doRecover", "finishCreate", "genWallet", "homeAcctName", "homeAddrs", "homeSub", "homeTotal", "lockBtn", "lockCancel", "lockForgot", "lockForgotWrap", "lockMsg", "lockNowBtn", "lockNowBtn2", "lockPw", "lockPw2", "lockPw2Wrap", "lockScreen", "lockText", "lockTitle", "newPhrase", "newPw", "newPw2", "noWalletPanel", "page-accounts", "page-backup", "page-connections", "page-create", "page-home", "page-install", "page-receive", "page-recover", "page-send", "page-status", "page-swap", "page-terms", "qrCanvas", "recoverLabel", "recoverMsg", "recoverPhrase", "recvAddr", "recvKind", "recvPayLink", "refreshBal", "securityStatus", "segBtc", "segXcp", "sendAmt", "sendAsset", "sendBtn", "sendFeeInfo", "sendForm", "sendNoWallet", "sendPw", "sendResult", "sendTo", "swapAmt", "swapForm", "swapFrom", "swapQuote", "swapTo", "termsAcceptBtn", "termsCheck", "termsName", "termsStatus", "toTop", "toast", "walletList"];IDS.forEach(function(id){if(!document.getElementById(id)){var el=document.createElement('div');el.id=id;el.className='hidden';el.style.display='none';document.body.appendChild(el);}});})();
+</script>
+<script>
 "use strict";
 /* FinSwap Wallet app logic. Created by OPS' Broker. */
 const $=id=>document.getElementById(id);
@@ -996,7 +838,7 @@ $("lockForgot").addEventListener("click",()=>{
   hideLock(false);
   renderChip(); renderSecurity(); route();
   toast("Locked copy removed — recover with your recovery phrase to get back in",5000);
-  location.hash="#/recover";
+  location.href="recover.html";
 });
 $("lockNowBtn").addEventListener("click",()=>lockWallet());
 $("lockNowBtn2").addEventListener("click",()=>lockWallet());
@@ -1035,12 +877,11 @@ async function deriveWallet(w){
 
 /* ---------- router ---------- */
 const PAGES=["home","send","receive","swap","accounts","create","recover","backup","status","terms","connections","install"];
+const CUR_PAGE=(document.body&&document.body.dataset.page)||"home";
 function route(){
-  let h=(location.hash||"#/home").replace(/^#\//,"").split("?")[0];
-  if(!PAGES.includes(h)) h="home";
-  PAGES.forEach(p=>{ const el=$("page-"+p); if(el) el.classList.toggle("on",p===h); });
+  const h=CUR_PAGE;
+  const el=$("page-"+h); if(el) el.classList.add("on");
   document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===h||(h==="create"||h==="recover"||h==="backup")&&a.dataset.nav==="accounts"));
-  window.scrollTo(0,0);
   if(h==="home") renderHome();
   if(h==="receive") renderReceive();
   if(h==="accounts") renderAccounts();
@@ -1058,7 +899,7 @@ function renderChip(){
   $("acctChip").textContent = w ? (w.label+" · "+(derived[w.id]?shortAddr(derived[w.id].segwit):"…")) : "No wallet yet";
 }
 function shortAddr(a){ return a ? a.slice(0,10)+"…"+a.slice(-6) : ""; }
-$("acctChip").addEventListener("click",()=>{ location.hash="#/accounts"; });
+$("acctChip").addEventListener("click",()=>{ location.href="accounts.html"; });
 
 /* ---------- home / balances ---------- */
 function assetRowHTML(a){
@@ -1173,7 +1014,7 @@ async function renderAccounts(){
 const TERMS_KEY="fsww.terms.v1";
 function escT(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function termsAccepted(){ try{ return !!localStorage.getItem(TERMS_KEY); }catch(e){ return false; } }
-function requireTerms(){ if(termsAccepted()) return true; toast("Accept the Wallet Terms first \u2014 opening them now"); location.hash="#/terms"; return false; }
+function requireTerms(){ if(termsAccepted()) return true; toast("Accept the Wallet Terms first \u2014 opening them now"); location.href="terms.html"; return false; }
 function renderTermsStatus(){
   const box=$("termsStatus"); if(!box) return;
   let r=null; try{ r=JSON.parse(localStorage.getItem(TERMS_KEY)); }catch(e){}
@@ -1214,7 +1055,7 @@ $("finishCreate").addEventListener("click",async()=>{
   const w={id:"w"+Date.now().toString(36), label, type:"created", mnemonic:pendingMnemonic, createdAt:new Date().toISOString()};
   store.wallets.push(w); store.activeId=w.id; if(!store.defaultId) store.defaultId=w.id;
   await saveStore(); pendingMnemonic=null;
-  deriveWallet(w).then(()=>{ toast("Wallet created — "+label); location.hash="#/home"; });
+  deriveWallet(w).then(()=>{ toast("Wallet created — "+label); location.href="index.html"; });
 });
 
 /* ---------- recover ---------- */
@@ -1230,7 +1071,7 @@ $("doRecover").addEventListener("click",async()=>{
   $("recoverPhrase").value="";
   await deriveWallet(w);
   toast("Wallet recovered — "+label);
-  location.hash="#/home";
+  location.href="index.html";
 });
 
 /* ---------- backup ---------- */
@@ -1494,5 +1335,46 @@ renderPile();
 </script>
 <!-- ===== /Goddess seat ===== -->
 
+
+<script>
+/* FinSwap Wallet account gate — free account stored in localStorage on this device only. */
+(function(){
+"use strict";
+var ACCT="fswallet.account.v1", SES="fswallet.signedin.v1";
+function $(id){ return document.getElementById(id); }
+function getAcct(){ try{ return JSON.parse(localStorage.getItem(ACCT)); }catch(e){ return null; } }
+function isIn(){ try{ return localStorage.getItem(SES)==="1"; }catch(e){ return false; } }
+function openApp(){ var g=$("gateScreen"); if(g) g.style.display="none"; }
+function msg(html){ $("gateMsg").innerHTML=html; }
+function showTab(up){
+  $("gateTabUp").classList.toggle("on",up); $("gateTabIn").classList.toggle("on",!up);
+  $("gateUpForm").classList.toggle("hidden",!up); $("gateInForm").classList.toggle("hidden",up);
+  $("gateTitle").textContent = up ? "Create your free account" : "Sign in to FinSwap Wallet";
+  msg("");
+}
+if(isIn() && getAcct()) openApp();
+$("gateTabUp").addEventListener("click",function(){ showTab(true); });
+$("gateTabIn").addEventListener("click",function(){ showTab(false); });
+$("gateUpForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var name=$("gateName").value.trim(), email=$("gateEmail").value.trim(), pw=$("gatePw").value, plan=$("gatePlan").value;
+  if(!name){ msg('<div class="err">Enter your full name.</div>'); return; }
+  if(!email || email.indexOf("@")<1){ msg('<div class="err">Enter a valid email address.</div>'); return; }
+  if(pw.length<6){ msg('<div class="err">Use at least 6 characters for your account password.</div>'); return; }
+  try{ localStorage.setItem(ACCT, JSON.stringify({name:name,email:email,password:pw,plan:plan,created:new Date().toISOString()})); localStorage.setItem(SES,"1"); }catch(e){}
+  openApp();
+});
+$("gateInForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var a=getAcct(), email=$("gateInEmail").value.trim(), pw=$("gateInPw").value;
+  if(!a){ msg('<div class="err">No account on this device yet — sign up first.</div>'); showTab(true); return; }
+  if(email.toLowerCase()!==String(a.email).toLowerCase() || pw!==a.password){ msg('<div class="err">That email and password do not match the account on this device. Check them and try again.</div>'); return; }
+  try{ localStorage.setItem(SES,"1"); }catch(e){}
+  openApp();
+});
+var so=$("gateSignOut");
+if(so) so.addEventListener("click",function(){ try{ localStorage.removeItem(SES); }catch(e){} location.href="index.html"; });
+})();
+</script>
 </body>
 </html>
