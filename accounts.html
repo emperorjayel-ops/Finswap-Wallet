@@ -1176,7 +1176,7 @@ $("swapForm").addEventListener("submit",ev=>{
   }
 })();
 </script>
-<footer class="seo-about" style="padding:16px 20px;font-size:14px;line-height:1.55;opacity:.85"><p>FinSwap Wallet is the self-custody wallet of FinSwap, built on the open-source FreeWallet base: create or restore a wallet on your own device, keep multiple wallets like cards in a mobile wallet, and move Bitcoin and Counterparty assets with your own keys.</p><p>Created by OPS' Broker — Omni-Present Solutions, Inc., Fort Valley, Georgia.</p></footer>
+
 <!-- ===== Goddess — on-device assistant seat (planted by Omni-Present Solutions) ===== -->
 <style>
 #gds-head{position:fixed;left:12px;bottom:12px;width:48px;height:48px;border-radius:50%;border:2px solid #c9a227;background:#0a1730;z-index:2147483000;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -1204,116 +1204,10 @@ $("swapForm").addEventListener("submit",ev=>{
 #gds-page ul{margin:6px 0;padding-left:18px}
 #gds-back{margin-bottom:10px}
 </style>
-<button id="gds-head" aria-label="Ask Goddess for help" title="Goddess — your on-device assistant">
-<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#0a1730" stroke="#c9a227" stroke-width="2"/><path d="M13.5 7.5l2.2 3.2L20 6.4l4.3 4.3 2.2-3.2-1.2 5.5H14.7z" fill="#c9a227"/><circle cx="20" cy="18" r="5.6" fill="#f3d27a"/><path d="M8.5 33.5c2.2-6.8 6.2-9.8 11.5-9.8s9.3 3 11.5 9.8" fill="#f3d27a"/></svg>
-</button>
-<div id="gds-pop" role="dialog" aria-label="Goddess offers help">
-<p>Do you need any help from Goddess?</p>
-<button class="gold" id="gds-pop-yes">Yes, please</button><button id="gds-pop-no">Not now</button>
-</div>
-<div id="gds-page" role="dialog" aria-label="Goddess assistant">
-<div class="gwrap">
-<button id="gds-back">&larr; Back to FinSwap Wallet</button>
-<h2>Goddess — your on-device assistant</h2>
-<p class="muted">Goddess lives right here in FinSwap Wallet, on your device. She is a local assistant — she is not connected to a live server, and nothing you ask her leaves this device. She helps you find things and understand this app, and she can help you word a message — but she never sends anything, never moves money, and never approves anything. Questions she can't answer from this app's public pages go on a list for the team.</p>
-<div class="card"><h3 style="margin-top:0">Who she is — her character</h3>
-<p class="gmsg"><b>Brain:</b> she answers from this app's public pages and what she remembers on this device. <b>Heart:</b> she is on your side and watches for what you might need. <b>Courage:</b> she tells the truth straight, even when the answer is "that isn't public." <b>Obedience:</b> she does what you ask inside her lane — finding, explaining, and helping you word things. <b>God Mode — truth both ways:</b> she never states as fact anything her information doesn't support; when she doesn't know, she says exactly that, and she checks anything you draft to send against what this app actually says before you send it.</p></div>
-<h3>Ask Goddess</h3>
-<div class="card">
-<div id="gds-log"><p class="gmsg"><b>Goddess:</b> Hello — I'm Goddess, your on-device assistant in FinSwap Wallet. Ask me how something in this app works, or tap one of these:</p></div>
-<div class="chips" id="gds-chips"></div>
-<div class="row"><input type="text" id="gds-q" placeholder="Ask Goddess…" aria-label="Ask Goddess"><button class="gold" id="gds-send">Ask</button></div>
-<p class="muted">Tip: say "remember …" and she'll keep it in her memory on this device.</p>
-</div>
-<h3>Word a message — she drafts, you send</h3>
-<div class="card">
-<textarea id="gds-draft" rows="4" placeholder="Write a message you're thinking of sending, and Goddess will check it against what this app actually says."></textarea>
-<div class="row"><button id="gds-check">Check my draft</button><button id="gds-copy">Copy draft</button></div>
-<p class="gmsg" id="gds-verdict" style="margin-top:8px"></p>
-<p class="muted">Goddess never sends. If it checks out, copy it and send it yourself from your own app.</p>
-</div>
-<h3>Waiting for the team</h3>
-<div class="card"><p class="muted" style="margin-top:0">Questions Goddess couldn't answer from the public pages are kept here, on this device, for the team to pick up. Nothing here is sent anywhere by itself.</p>
-<ul id="gds-pile"></ul></div>
-</div>
-</div>
-<script>
-(function(){
-if(window.__GODDESS_SEAT__) return; window.__GODDESS_SEAT__ = true;
-var APP = "FinSwap Wallet", NS = "ops.finswapwallet";
-var QA = [{"q": "What is FinSwap Wallet?", "keys": ["what is wallet finswap wallet"], "a": "FinSwap Wallet is a self-custody wallet for Bitcoin and Counterparty assets. Self-custody means your keys are created and kept on your own device \u2014 nobody else holds them, and balances are read from the public Bitcoin and Counterparty networks."}, {"q": "How do I create a wallet?", "keys": ["create new wallet set up account"], "a": "Tap 'Create a wallet' \u2014 it's made right here on your device in about a minute. You'll get a 12-word recovery phrase: write it on paper and keep it somewhere safe. You can also hold more than one wallet and switch between them."}, {"q": "How do I keep my recovery phrase safe?", "keys": ["recovery phrase seed words safe backup lost"], "a": "Write the 12 words on paper and store the paper somewhere safe and private. That phrase is the only way back into the wallet if this device is lost \u2014 never type it into any website, never share it, and never let anyone see it. The wallet itself stores the phrase encrypted behind your wallet password on this device."}, {"q": "How do I recover a wallet?", "keys": ["recover restore existing wallet phrase"], "a": "Tap 'Recover a wallet' and enter the 12-word recovery phrase from the wallet you already have. Recovery happens on this device \u2014 your keys never leave it."}, {"q": "What is the gold in my wallet?", "keys": ["gold alpine gold-backed assets counterparty"], "a": "Gold in FinSwap Wallet is held as gold-backed Counterparty assets, alongside Bitcoin. The Assets page shows each asset, its balance, and its value."}, {"q": "Who made this app?", "keys": ["who made built created company omni-present solutions ops"], "a": "This app is by Omni-Present Solutions, Inc., headquartered in Fort Valley, Georgia."}, {"q": "What other apps are in the family?", "keys": ["other apps family sister apps excalibur finswap hiiyah dominion rides sleep mall"], "a": "The Omni-Present Solutions family: Excalibur Line (hover-rail travel and cargo), FinSwap and FinSwap Wallet (finance), HIIYAH (calling), Dominion Network (TV, radio and media), PMI God's Eye, Omni Rides, Sleep Over (stays), and Clear Magic Mall \u2014 plus the Excalibur Line game. Each app has a Connections link that points to the others."}];
-var SAFE = [];
-var MEM_KEY = NS + '.goddess.memory', PILE_KEY = NS + '.goddess.pile';
-function ls(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
-function ss(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-function pile(){ return ls(PILE_KEY, []); }
-function addPile(text){ var p = pile(); p.unshift({ text: text, t: new Date().toISOString() }); ss(PILE_KEY, p.slice(0, 50)); renderPile(); }
-function renderPile(){ var ul = document.getElementById('gds-pile'); if(!ul) return; var p = pile();
-  ul.innerHTML = p.length ? p.map(function(x){ return '<li>' + esc(x.text) + '</li>'; }).join('') : '<li class="muted">Nothing waiting right now.</li>'; }
-function esc(s){ return (s || '').replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
-function memory(){ return ls(MEM_KEY, []); }
-var PRIVATE_RE = /(split|percentage|percent|commission|what (fee|cut|share)|how much (do you|does (ops|omni|the platform|the app)|you guys) (keep|take|make|charge)|fee (is|are|structure)|revenue share|ops'?s? share|platform (fee|cut|share)|earnings (split|breakdown))/i;
-function isPrivate(q){ return PRIVATE_RE.test(q); }
-var STOP = {what:1,is:1,the:1,a:1,an:1,of:1,for:1,to:1,do:1,does:1,did:1,you:1,your:1,me:1,my:1,we:1,our:1,it:1,in:1,on:1,and:1,or:1,are:1,can:1,i:1,how:1,when:1,who:1,this:1,that:1,with:1,from:1};
-function toks(s){ return (s || '').toLowerCase().replace(/[^a-z0-9% ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2 && !STOP[w]; }); }
-function answer(q){
-  var raw = q || ''; q = raw.toLowerCase();
-  if(isPrivate(raw)){
-    addPile(raw);
-    return 'That part isn\'t public — those numbers live in the sign-up agreement and each member\'s own back office, not on the public pages I read from. I\'ve put your question on the list for the team, and they can walk you through it from your agreement.';
-  }
-  var rm = raw.match(/^\s*remember\s+(.+)/i);
-  if(rm){ var m = memory(); m.push({ text: rm[1].trim(), t: new Date().toISOString() }); ss(MEM_KEY, m.slice(-100)); return 'Remembered — it\'s in my memory on this device: "' + rm[1].trim() + '"'; }
-  var qt = toks(raw), best = null, bs = 0;
-  QA.forEach(function(e){ var et = {}; e.keys.forEach(function(k){ toks(k).forEach(function(w){ et[w] = 1; }); }); var s = 0; qt.forEach(function(w){ if(et[w]) s++; }); var qs = 0; toks(e.q).forEach(function(w){ if(qt.indexOf(w) !== -1) qs++; }); s += 2 * qs; if(s > bs){ bs = s; best = e; } });
-  if(best && bs >= (qt.length <= 3 ? 2 : 3)) return best.a;
-  var mem = memory(), mb = null, ms = 0;
-  mem.forEach(function(en){ var et = {}; toks(en.text).forEach(function(w){ et[w] = 1; }); var s = 0; qt.forEach(function(w){ if(et[w]) s++; }); if(s > ms){ ms = s; mb = en; } });
-  if(mb && ms >= 2) return 'From my memory on this device: ' + mb.text;
-  addPile(raw);
-  return 'I don\'t have that in ' + APP + '\'s public pages, so I won\'t guess at it. I\'ve put your question on the list for the team — and if it\'s about finding something in the app, tell me what you\'re looking at and I\'ll point you to the right page.';
-}
-function claimCheck(text){
-  var t = text || '', flags = [];
-  var pcts = t.match(/\d+(?:\.\d+)?\s?%/g) || [];
-  pcts.forEach(function(p){ var n = p.replace(/\s/g, ''); if(SAFE.indexOf(n) === -1) flags.push('"' + p + '" isn\'t a number ' + APP + ' states on its public pages'); });
-  if(/\$\s?\d/.test(t) && !SAFE.some(function(s){ return t.replace(/\s/g, '').indexOf(s) !== -1; })) flags.push('a dollar figure that ' + APP + ' doesn\'t state publicly in my pages');
-  if(/(fee|split|commission|we keep|ops keeps|platform takes)/i.test(t) && pcts.length) flags.push('money-split or fee claims belong in the agreement, not in a message from the public pages');
-  if(flags.length) return { ok: false, text: 'Hold on — the truth gate flags this: ' + flags.join('; ') + '. I can\'t clear that to send as written.' };
-  return { ok: true, text: 'That checks out against what ' + APP + ' says publicly. Copy it and send it yourself whenever you\'re ready — I never send for you.' };
-}
-/* --- panel --- */
-var page = document.getElementById('gds-page'), log = document.getElementById('gds-log');
-function say(who, text){ var p = document.createElement('p'); p.className = 'gmsg'; p.innerHTML = '<b>' + esc(who) + ':</b> ' + esc(text); log.appendChild(p); log.scrollTop = log.scrollHeight; }
-function openPage(){ page.style.display = 'block'; hidePop(); renderPile(); }
-function closePage(){ page.style.display = 'none'; poke(); }
-document.getElementById('gds-head').addEventListener('click', openPage);
-document.getElementById('gds-back').addEventListener('click', closePage);
-var chips = document.getElementById('gds-chips');
-QA.slice(0, 4).forEach(function(e){ var b = document.createElement('button'); b.textContent = e.q; b.addEventListener('click', function(){ say('You', e.q); say('Goddess', answer(e.q)); }); chips.appendChild(b); });
-function ask(){ var inp = document.getElementById('gds-q'); var v = inp.value.trim(); if(!v) return; inp.value = ''; say('You', v); say('Goddess', answer(v)); }
-document.getElementById('gds-send').addEventListener('click', ask);
-document.getElementById('gds-q').addEventListener('keydown', function(e){ if(e.key === 'Enter') ask(); });
-document.getElementById('gds-check').addEventListener('click', function(){ var d = document.getElementById('gds-draft').value; var v = document.getElementById('gds-verdict'); if(!d.trim()){ v.textContent = 'Write a draft first and I\'ll check it.'; return; } var r = claimCheck(d); v.innerHTML = '<b>Goddess:</b> ' + esc(r.text); });
-document.getElementById('gds-copy').addEventListener('click', function(){ var d = document.getElementById('gds-draft'); d.select(); try{ navigator.clipboard.writeText(d.value); }catch(e){ try{ document.execCommand('copy'); }catch(e2){} } document.getElementById('gds-verdict').innerHTML = '<b>Goddess:</b> Copied. Send it yourself from your own app — I never send.'; });
-/* --- idle floating head pop-up --- */
-var IDLE_MS = 45000, COOLDOWN_MS = 10 * 60 * 1000;
-var lastAct = Date.now(), cooldownUntil = 0, popShownThisStretch = false, popVisible = false;
-var pop = document.getElementById('gds-pop');
-function showPop(){ if(popVisible || page.style.display === 'block') return; pop.style.display = 'block'; popVisible = true; popShownThisStretch = true; }
-function hidePop(){ pop.style.display = 'none'; popVisible = false; }
-function poke(){ lastAct = Date.now(); if(popVisible){ hidePop(); cooldownUntil = Date.now() + COOLDOWN_MS; } popShownThisStretch = false; }
-['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function(ev){ window.addEventListener(ev, function(e){ if(e.target && (e.target.id === 'gds-pop' || e.target.closest && e.target.closest('#gds-pop'))) return; poke(); }, { passive: true }); });
-window.addEventListener('scroll', function(){ poke(); }, { passive: true });
-document.getElementById('gds-pop-yes').addEventListener('click', function(){ openPage(); });
-document.getElementById('gds-pop-no').addEventListener('click', function(){ hidePop(); cooldownUntil = Date.now() + COOLDOWN_MS; lastAct = Date.now(); });
-setInterval(function(){ if(!popVisible && !popShownThisStretch && Date.now() - lastAct >= IDLE_MS && Date.now() >= cooldownUntil && page.style.display !== 'block') showPop(); }, 3000);
-window.GODDESS_SEAT = { answer: answer, claimCheck: claimCheck, open: openPage, pile: pile,
-  _testIdle: function(){ lastAct = 0; popShownThisStretch = false; if(Date.now() >= cooldownUntil && page.style.display !== 'block') showPop(); return popVisible; },
-  _popVisible: function(){ return popVisible; }, _poke: poke };
-renderPile();
-})();
-</script>
+
+
+
+
 <!-- ===== /Goddess seat ===== -->
 
 
