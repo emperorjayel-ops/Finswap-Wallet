@@ -216,7 +216,7 @@ footer{border-top:1px solid var(--line);margin-top:10px}
     <h2>Send</h2>
     <p class="hint">Payments are signed on this device by the active account and broadcast to the Bitcoin network. FinSwap never sees or holds your keys.</p>
     <div id="sendNoWallet" class="warn hidden">There is no wallet on this device yet. <a href="create.html">Create one</a> or <a href="recover.html">recover one</a> first.</div>
-    <form id="sendForm">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0"><img src="https://upload.wikimedia.org/wikipedia/commons/a/af/Gold_bullion_bars.jpg" alt="Gold bars" style="width:100%;height:auto;border-radius:12px;display:block"><img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Utah_Goldbacks_first_series.jpg" alt="Goldbacks" style="width:100%;height:auto;border-radius:12px;display:block"></div><form id="sendForm">
       <label class="f" for="sendAsset">Asset</label>
       <select id="sendAsset"></select>
       <label class="f" for="sendTo">Recipient address</label>
