@@ -1241,6 +1241,6 @@ var so=$("gateSignOut");
 if(so) so.addEventListener("click",function(){ try{ localStorage.removeItem(SES); }catch(e){} location.href="index.html"; });
 })();
 </script>
-<script>(function(){var TOPIC='ops-finswap-wallet-kbbm5w1os7m6isvfxtab';document.addEventListener('submit',function(e){try{var f=e.target;var label=(f.getAttribute('data-ntfy')||f.id||f.getAttribute('name')||'form');fetch('https://ntfy.sh/'+TOPIC,{method:'POST',headers:{'Title':'FinSwap Wallet - new submission','Tags':'bell'},body:'A '+label+' was submitted on FinSwap Wallet.'}).catch(function(){});}catch(_){}},true);})();</script>
+<script>(function(){var TOPIC='ops-finswap-wallet-kbbm5w1os7m6isvfxtab';document.addEventListener('submit',function(e){try{var f=e.target;var label=(f.getAttribute('data-ntfy')||f.id||f.getAttribute('name')||'form');fetch('https://ntfy.sh/'+TOPIC+'?title='+encodeURIComponent('FinSwap Wallet - new submission')+'&tags=bell&message='+encodeURIComponent('A '+label+' was submitted on FinSwap Wallet.'));}catch(_){}},true);})();</script>
 </body>
 </html>
